@@ -45,6 +45,14 @@ select{font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l
 .sec{grid-column:span 12;color:var(--a);padding:6px 4px 0;font-size:13px}
 @media(min-width:700px){.t{grid-column:span 6}.k{grid-column:span 3}.go{grid-column:span 3}}
 @media(min-width:1100px){.t{grid-column:span 4}.k{grid-column:span 3}.h{grid-column:span 6}}
+@media(max-width:699px){
+body{padding-bottom:112px}
+header{flex-wrap:wrap;justify-content:space-between}
+#clocks{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.clk{white-space:normal;text-align:center;padding:3px 1px;line-height:1.25}.clk b{display:block}.clk small{font-size:9px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{white-space:nowrap;padding:7px 2px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -120,8 +128,12 @@ function card(cls,height,title,sub){
   if(title){d.querySelector('b').textContent=title;d.querySelector('span').textContent=sub||''}
   const w=d.querySelector('.w');w.id='w'+(++n);$('page').appendChild(d);return {el:d,id:w.id};
 }
-const table=g=>{const c=card('t',108+g[2].length*36,L(g));
-  widget(c.id,'market-quotes',{showSymbolLogo:false,symbolsGroups:[{name:L(g),symbols:g[2].map(r=>({name:r[0],displayName:r[ar?2:1]}))}]})};
+const table=g=>{
+  const c=card('t',0,L(g)), narrow=c.el.clientWidth<620;
+  c.el.style.height=(narrow?52+g[2].length*61:108+g[2].length*36)+'px';
+  if(narrow)widget(c.id,'market-overview',{showChart:false,showSymbolLogo:false,showFloatingTooltip:false,dateRange:'1D',tabs:[{title:L(g),symbols:g[2].map(r=>({s:r[0],d:r[ar?2:1]}))}]});
+  else widget(c.id,'market-quotes',{showSymbolLogo:false,symbolsGroups:[{name:L(g),symbols:g[2].map(r=>({name:r[0],displayName:r[ar?2:1]}))}]});
+};
 function chartCard(keys){
   const c=card('',430,tx('Chart','الرسم البياني'));
   const sel=document.createElement('select');sel.setAttribute('aria-label',tx('Chart symbol','اختر الرمز'));
@@ -150,8 +162,7 @@ function dataCards(){
       '<table>'+x.rows.map(w=>'<tr><th>'+clean(w[ar?1:0])+'</th>'+(w[2]?'<td dir="ltr"><b>'+clean(w[2])+'</b></td>':'')+'<td dir="ltr" style="color:var(--m);font-size:11px">'+clean(w[3])+'</td></tr>').join('')+'</table><p class="note" style="padding-top:8px">'+
       tx('Sources: ','المصادر: ')+x.src.filter(l=>/^https:\/\//.test(l[1])).map(l=>'<a target="_blank" rel="noopener" href="'+clean(l[1])+'">'+clean(l[0])+'</a>').join(' · ')+'</p></div>'));
   }
-  const tiles=$('page').querySelectorAll('.k');
-  if(tiles.length)tiles[tiles.length-1].after(...cards);else $('page').prepend(...cards);
+  if(tab==='home'&&$('page').firstElementChild)$('page').firstElementChild.after(...cards);else $('page').prepend(...cards);
 }
 /* Newest figures win: built-in snapshot, the folder next to the page, or the published copy */
 const ONLINE='https://raw.githubusercontent.com/tarek-y-ezz/mizan/main/prices.json';
@@ -178,7 +189,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   $('page').innerHTML='';$('note').textContent=L(NOTE[tab]);
   if(tab==='home'){
-    KEY.forEach(k=>widget(card('k').id,'single-quote',{symbol:k}));
+    table(['Key numbers','أهم الأرقام',[['EGX:EGX30','EGX 30','EGX 30'],['FX_IDC:USDEGP','Dollar in pounds','الدولار بالجنيه'],['OANDA:XAUUSD','Gold','الذهب'],['TVC:UKOIL','Brent oil','خام برنت'],['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FRED:DGS10','US 10-year yield','عائد أمريكا ١٠ سنوات'],['CAPITALCOM:VIX','Fear index (VIX)','مؤشر الخوف'],['CAPITALCOM:COPPER','Copper','النحاس']]]);
     HOME.forEach(table);
     table(pick('US yields & rates (%)','العوائد والفائدة الأمريكية (٪)',['FRED:DFF','FRED:DGS3MO','FRED:DGS2','FRED:DGS5','FRED:DGS10','FRED:DGS30']));
   }else if(tab==='stocks'){
@@ -231,6 +242,8 @@ function language(){
   clocks();tape();render();
 }
 $('lang').onclick=()=>{ar=!ar;store.set('ar',ar);language()};
+let lastW=innerWidth,again;
+addEventListener('resize',()=>{clearTimeout(again);again=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>80){lastW=innerWidth;tape();render()}},400)});
 language();loadData();setInterval(clocks,15000);setInterval(loadData,3600000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});
 </script>
