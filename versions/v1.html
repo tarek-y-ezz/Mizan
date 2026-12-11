@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex,nofollow">
+<title>ميزان · Mizan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#0b0f14;--c:#131a22;--l:#233040;--t:#e8eef5;--m:#8c9bab;--a:#e3b341;--up:#2fbf71;--dn:#ef5b5b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font:14px/1.45 system-ui,"Segoe UI",Roboto,Tahoma,sans-serif;padding-bottom:70px}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--l)}
+h1{font-size:16px;color:var(--a);white-space:nowrap}
+#clocks{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.clk{white-space:nowrap;font-size:11px;border:1px solid var(--l);border-radius:8px;padding:3px 7px;color:var(--m)}
+.clk b{color:var(--t)}.clk small{display:block}.clk.open{border-color:var(--up)}.clk.open small{color:var(--up)}
+.clk.pre small,.clk.close small{color:var(--a)}
+button{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:8px;padding:5px 10px;cursor:pointer}
+#tape{height:46px;overflow:hidden}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:9;display:flex;gap:4px;overflow-x:auto;background:#0e141b;border-top:1px solid var(--l);padding:7px 6px calc(7px + env(safe-area-inset-bottom));scrollbar-width:none}
+nav button{white-space:nowrap;flex:1 0 auto;padding:9px 12px}
+nav button.on{background:var(--a);color:#111;border-color:var(--a);font-weight:700}
+main{padding:8px;max-width:1500px;margin:auto}
+.note{color:var(--m);font-size:12px;padding:0 4px 8px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c{grid-column:span 12;background:var(--c);border:1px solid var(--l);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.k{grid-column:span 6;height:104px}
+h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--l)}
+h2 span{color:var(--m);font-weight:400;font-size:11px}
+.w{flex:1;min-height:0}
+.w .tradingview-widget-container,.w .tradingview-widget-container__widget{height:100%;width:100%}
+.body{padding:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--l);text-align:start;font-weight:400}
+td{white-space:nowrap}
+.warn{color:var(--a)}
+a{color:#7fb4ff}
+select{font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:4px;max-width:60%}
+.go{grid-column:span 6;display:block;text-decoration:none;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:10px;padding:14px 12px}
+.go b{display:block;font-size:15px}.go small{color:var(--m)}
+.sec{grid-column:span 12;color:var(--a);padding:6px 4px 0;font-size:13px}
+@media(min-width:700px){.t{grid-column:span 6}.k{grid-column:span 3}.go{grid-column:span 3}}
+@media(min-width:1100px){.t{grid-column:span 4}.k{grid-column:span 3}.h{grid-column:span 6}}
+</style>
+</head>
+<body>
+<header><h1>⚖ ميزان</h1><div id="clocks"></div><button id="lang">EN</button></header>
+<div id="tape" class="w"></div>
+<main><p class="note" id="note"></p><div class="grid" id="page"></div></main>
+<nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('mz2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mz2.'+k,JSON.stringify(v))}catch(e){}}};
+const G={
+ us:['US indices','المؤشرات الأمريكية',[['FOREXCOM:SPXUSD','S&P 500','إس آند بي ٥٠٠'],['FOREXCOM:NSXUSD','Nasdaq 100','ناسداك ١٠٠'],['FOREXCOM:DJI','Dow 30','داو جونز'],['CAPITALCOM:RTY','Russell 2000','راسل ٢٠٠٠'],['CAPITALCOM:VIX','VIX (fear)','مؤشر الخوف']]],
+ eu:['Europe & Asia','أوروبا وآسيا',[['FOREXCOM:EU50','Euro 50','يورو ٥٠'],['FOREXCOM:GRXEUR','Germany 40','ألمانيا'],['FOREXCOM:UKXGBP','UK 100','بريطانيا'],['FOREXCOM:FRXEUR','France 40','فرنسا'],['FOREXCOM:JPXJPY','Japan 225','اليابان'],['FOREXCOM:HKXHKD','Hong Kong','هونج كونج'],['CAPITALCOM:CN50','China A50','الصين'],['FOREXCOM:AUXAUD','Australia','أستراليا']]],
+ me:['Egypt & emerging markets','مصر والأسواق الناشئة',[['EGX:EGX30','EGX 30','EGX 30'],['EGX:EGX70EWI','EGX 70','EGX 70'],['EGX:EGX100EWI','EGX 100','EGX 100'],['AMEX:KSA','Saudi fund','صندوق السعودية'],['NASDAQ:UAE','UAE fund','صندوق الإمارات'],['NASDAQ:QAT','Qatar fund','صندوق قطر'],['NASDAQ:TUR','Turkey fund','صندوق تركيا'],['AMEX:EEM','Emerging fund','صندوق الناشئة']]],
+ major:['Major currencies','العملات الرئيسية',[['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FX:EURUSD','EUR/USD','يورو/دولار'],['FX:GBPUSD','GBP/USD','استرليني/دولار'],['FX:USDJPY','USD/JPY','دولار/ين'],['FX:USDCHF','USD/CHF','دولار/فرنك'],['FX:AUDUSD','AUD/USD','أسترالي/دولار'],['FX:USDCAD','USD/CAD','دولار/كندي'],['FX:NZDUSD','NZD/USD','نيوزيلندي/دولار']]],
+ egp:['Egyptian pound','الجنيه المصري',[['FX_IDC:USDEGP','Dollar','الدولار'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','Sterling','الاسترليني']]],
+ emfx:['Arab & emerging currencies','العملات العربية والناشئة',[['FX_IDC:USDSAR','USD/SAR','ريال سعودي'],['FX_IDC:USDAED','USD/AED','درهم إماراتي'],['FX_IDC:USDKWD','USD/KWD','دينار كويتي'],['FX_IDC:USDTRY','USD/TRY','ليرة تركية'],['FX_IDC:USDCNY','USD/CNY','يوان صيني'],['FX_IDC:USDINR','USD/INR','روبية هندية'],['FX_IDC:USDZAR','USD/ZAR','راند'],['FX_IDC:USDBRL','USD/BRL','ريال برازيلي'],['FX_IDC:USDMXN','USD/MXN','بيزو مكسيكي']]],
+ crypto:['Crypto','العملات الرقمية',[['BITSTAMP:BTCUSD','Bitcoin','بيتكوين'],['BITSTAMP:ETHUSD','Ethereum','إيثريوم']]],
+ metal:['Metals','المعادن',[['OANDA:XAUUSD','Gold','الذهب'],['OANDA:XAGUSD','Silver','الفضة'],['OANDA:XPTUSD','Platinum','البلاتين'],['OANDA:XPDUSD','Palladium','البلاديوم'],['CAPITALCOM:COPPER','Copper','النحاس'],['CAPITALCOM:ALUMINUM','Aluminium','الألومنيوم'],['CAPITALCOM:NICKEL','Nickel','النيكل'],['CAPITALCOM:LEAD','Lead','الرصاص'],['PEPPERSTONE:ZINC','Zinc','الزنك'],['FRED:PIORECRUSDM','Iron ore (month)','خام الحديد (شهري)']]],
+ energy:['Energy','الطاقة',[['TVC:UKOIL','Brent oil','خام برنت'],['TVC:USOIL','US oil (WTI)','الخام الأمريكي'],['CAPITALCOM:NATURALGAS','Natural gas','الغاز الطبيعي'],['CAPITALCOM:GASOLINE','Gasoline','البنزين'],['CAPITALCOM:HEATINGOIL','Heating oil','زيت التدفئة']]],
+ agri:['Food & farm goods','السلع الزراعية',[['OANDA:WHEATUSD','Wheat','القمح'],['OANDA:CORNUSD','Corn','الذرة'],['OANDA:SOYBNUSD','Soybeans','فول الصويا'],['OANDA:SUGARUSD','Sugar','السكر'],['CAPITALCOM:COFFEE','Coffee','البن'],['CAPITALCOM:COCOA','Cocoa','الكاكاو'],['CAPITALCOM:COTTON','Cotton','القطن'],['CAPITALCOM:LIVECATTLE','Live cattle','الماشية']]],
+ monthly:['Industry & food prices (monthly)','أسعار الصناعة والغذاء (شهري)',[['FRED:PNGASEUUSDM','Gas, Europe','الغاز في أوروبا'],['FRED:PNGASJPUSDM','Gas, Japan (LNG)','الغاز المسال - اليابان'],['FRED:PCOALAUUSDM','Coal','الفحم'],['FRED:PPOILUSDM','Palm oil','زيت النخيل'],['FRED:PSUNOUSDM','Sunflower oil','زيت عباد الشمس'],['FRED:PRICENPQUSDM','Rice','الأرز'],['FRED:WPU0652013A','Nitrogen fert. index','مؤشر الأسمدة الآزوتية'],['FRED:WPU101','Steel index (US)','مؤشر الحديد الأمريكي']]],
+ ship:['Shipping cost (daily)','تكلفة الشحن (يومي)',[['INDEX:BDI','Baltic Dry index','مؤشر البلطيق']]],
+ curve:['US government yields, short to long','عائد السندات الأمريكية من الأقصر للأطول',[['FRED:DGS1MO','1 month','شهر'],['FRED:DGS3MO','3 months','٣ أشهر'],['FRED:DGS6MO','6 months','٦ أشهر'],['FRED:DGS1','1 year','سنة'],['FRED:DGS2','2 years','سنتان'],['FRED:DGS3','3 years','٣ سنوات'],['FRED:DGS5','5 years','٥ سنوات'],['FRED:DGS7','7 years','٧ سنوات'],['FRED:DGS10','10 years','١٠ سنوات'],['FRED:DGS20','20 years','٢٠ سنة'],['FRED:DGS30','30 years','٣٠ سنة']]],
+ world10:['10-year yields abroad (monthly)','عائد ١٠ سنوات في دول أخرى (شهري)',[['FRED:IRLTLT01DEM156N','Germany','ألمانيا'],['FRED:IRLTLT01FRM156N','France','فرنسا'],['FRED:IRLTLT01ITM156N','Italy','إيطاليا'],['FRED:IRLTLT01GBM156N','Britain','بريطانيا'],['FRED:IRLTLT01JPM156N','Japan','اليابان'],['FRED:IRLTLT01CAM156N','Canada','كندا'],['FRED:IRLTLT01AUM156N','Australia','أستراليا']]],
+ rates:['Official & borrowing rates','أسعار الفائدة',[['FRED:DFF','US Fed rate','فائدة أمريكا'],['FRED:SOFR','US overnight','ليلة واحدة'],['FRED:MORTGAGE30US','US home loan','قرض عقاري']]],
+ spread:['Gaps & expectations','الفروق والتوقعات',[['FRED:T10Y2Y','10y minus 2y','١٠ ناقص ٢'],['FRED:DFII10','10y after inflation','بعد التضخم'],['FRED:T10YIE','Expected inflation','تضخم متوقع'],['FRED:BAMLC0A0CM','Safe company gap','فرق الشركات القوية'],['FRED:BAMLH0A0HYM2','Risky company gap','فرق الشركات الأضعف']]],
+ bondfut:['Bond contract prices (live)','أسعار عقود السندات (لحظي)',[['OANDA:USB02YUSD','US 2-year','أمريكا سنتان'],['OANDA:USB05YUSD','US 5-year','أمريكا ٥'],['OANDA:USB10YUSD','US 10-year','أمريكا ١٠'],['OANDA:USB30YUSD','US 30-year','أمريكا ٣٠'],['OANDA:DE10YBEUR','German 10-year','ألمانيا ١٠'],['OANDA:UK10YBGBP','British 10-year','بريطانيا ١٠']]]
+};
+
+const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
+const pick=(en,arn,list)=>[en,arn,list.map(find)];
+const HOME=[
+ pick('Stock indices','مؤشرات الأسهم',['EGX:EGX30','FOREXCOM:SPXUSD','FOREXCOM:NSXUSD','FOREXCOM:DJI','CAPITALCOM:RTY','FOREXCOM:GRXEUR','FOREXCOM:UKXGBP','FOREXCOM:JPXJPY','FOREXCOM:HKXHKD']),
+ pick('Currencies','العملات',['FX_IDC:USDEGP','FX_IDC:EUREGP','FX:EURUSD','FX:GBPUSD','FX:USDJPY','BITSTAMP:BTCUSD','BITSTAMP:ETHUSD']),
+ pick('Metals, energy & food','المعادن والطاقة والغذاء',['OANDA:XAUUSD','OANDA:XAGUSD','OANDA:XPTUSD','CAPITALCOM:COPPER','TVC:UKOIL','TVC:USOIL','CAPITALCOM:NATURALGAS','OANDA:WHEATUSD','OANDA:SUGARUSD'])
+];
+const TABS={
+ home:['Home','الرئيسية'],
+ stocks:['Stocks','الأسهم',['us','eu','me']],
+ fx:['Currencies','العملات',['major','egp','emfx','crypto']],
+ goods:['Commodities','السلع',['metal','energy','agri','monthly','ship']],
+ rates:['Yields','العوائد',['curve','world10','rates','spread','bondfut']],
+ news:['News & dates','الأخبار والمواعيد'],
+ src:['My sources','مصادري']
+};
+const NOTE={
+ home:['Egypt’s index is 15 minutes late. The US yield is the latest published day, not live.','المؤشر المصري متأخر ١٥ دقيقة. العائد الأمريكي آخر يوم منشور وليس لحظياً.'],
+ stocks:['World index prices are broker quotes, not official exchange prices. A “fund” is a US-listed fund holding that country’s shares, in dollars.','أسعار المؤشرات العالمية من وسطاء وليست أسعار البورصة الرسمية. «صندوق» يعني صندوقاً أمريكياً يملك أسهم تلك الدولة بالدولار.'],
+ fx:['Egyptian pound rows show pounds for one unit of the other currency.','صفوف الجنيه تعرض عدد الجنيهات مقابل وحدة واحدة.'],
+ goods:['Prices are in US dollars from brokers. Monthly rows and shipping cost are not live.','الأسعار بالدولار من وسطاء. الصفوف الشهرية وتكلفة الشحن ليست لحظية.'],
+ rates:['A yield is the yearly return in percent. Read “Change” in percentage points and ignore “Chg%”.','العائد هو الربح السنوي بالنسبة المئوية. اقرأ عمود التغير وتجاهل التغير٪.'],
+ news:['Headlines and release times only.','عناوين الأخبار ومواعيد البيانات فقط.'],
+ src:['These open the original sites. Their content belongs to them and is not copied here.','تفتح المواقع الأصلية. محتواها ملك لأصحابها ولا يُنسخ هنا.']
+};
+let ar=store.get('ar',true), tab=store.get('tab','home');
+if(!TABS[tab])tab='home';
+const L=a=>a[ar?1:0], tx=(e,a)=>ar?a:e;
+function widget(id,name,cfg){
+  const host=$(id);host.innerHTML='';
+  const box=document.createElement('div');box.className='tradingview-widget-container';
+  box.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+  const s=document.createElement('script');s.async=true;
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';
+  s.textContent=JSON.stringify(Object.assign({colorTheme:'dark',isTransparent:true,locale:ar?'ar_AE':'en',width:'100%',height:'100%'},cfg));
+  s.onerror=()=>{host.innerHTML='<p class="body warn">'+tx('No connection to the price provider.','تعذر الاتصال بمزود الأسعار.')+'</p>'};
+  box.appendChild(s);host.appendChild(box);
+}
+let n=0;
+function card(cls,height,title,sub){
+  const d=document.createElement('div');d.className='c '+cls;if(height)d.style.height=height+'px';
+  d.innerHTML=(title?'<h2><b></b><span></span></h2>':'')+'<div class="w"></div>';
+  if(title){d.querySelector('b').textContent=title;d.querySelector('span').textContent=sub||''}
+  const w=d.querySelector('.w');w.id='w'+(++n);$('page').appendChild(d);return {el:d,id:w.id};
+}
+const table=g=>{const c=card('t',108+g[2].length*36,L(g));
+  widget(c.id,'market-quotes',{showSymbolLogo:false,symbolsGroups:[{name:L(g),symbols:g[2].map(r=>({name:r[0],displayName:r[ar?2:1]}))}]})};
+function chartCard(keys){
+  const c=card('',430,tx('Chart','الرسم البياني'));
+  const sel=document.createElement('select');sel.setAttribute('aria-label',tx('Chart symbol','اختر الرمز'));
+  keys.forEach(k=>{const o=document.createElement('optgroup');o.label=L(G[k]);G[k][2].forEach(r=>o.appendChild(new Option(r[ar?2:1],r[0])));sel.appendChild(o)});
+  c.el.querySelector('h2 span').replaceWith(sel);
+  const draw=()=>{const s=sel.value,slow=/^(FRED|INDEX):/.test(s);widget(c.id,'advanced-chart',{autosize:true,symbol:s,interval:slow?'D':'60',timezone:'Africa/Cairo',theme:'dark',style:slow?'2':'1',hide_side_toolbar:true,allow_symbol_change:true,calendar:false})};
+  const saved=store.get('ch.'+tab,null);if(saved&&[...sel.options].some(o=>o.value===saved))sel.value=saved;
+  sel.onchange=()=>{store.set('ch.'+tab,sel.value);draw()};draw();
+}
+/* Figures that are not on the live feed come from Mizan-data/prices.js */
+const clean=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
+let extra={"checked": "2026-12-11", "sections": [{"tabs": ["glance", "stocks"], "en": "Arab stock markets (last close)", "ar": "البورصات العربية (آخر إغلاق)", "src": [["CNBC عربية", "https://www.cnbcarabia.com/"]], "rows": [["Egypt", "مصر", "50,725.20  (-0.44%)", "2026-12-10"], ["Saudi Arabia", "السعودية", "10,145.93  (+0.18%)", "2026-12-10"], ["Dubai", "دبي", "6,839.95", "2026-12-10"], ["Abu Dhabi", "أبو ظبي", "10,171.21  (+0.23%)", "2026-12-10"], ["Kuwait", "الكويت", "9,557.55  (-0.17%)", "2026-12-10"], ["Qatar", "قطر", "9,821.77  (+2.16%)", "2026-12-10"], ["Muscat", "مسقط", "7,624.55  (+0.08%)", "2026-12-10"], ["Morocco", "المغرب", "16,664.12", "2026-12-10"]]}, {"tabs": ["com"], "en": "Urea & sulphur (latest market reports)", "ar": "اليوريا والكبريت (أحدث تقارير السوق)", "src": [["UkrAgroConsult", "https://ukragroconsult.com/en/news/global-urea-and-sulfur-prices-decline-but-fertilizer-price-increase-risks-persist-in-2027/"], ["Commodity News", "https://commoditynews.morgandowney.com/news/2026-12-08"]], "rows": [["Urea, granular, Egypt export", "يوريا محببة - تصدير مصر", "$465–475 / t", "2026-12-08"], ["Urea, granular, China export", "يوريا محببة - تصدير الصين", "$395–410 / t", "2026-12-08"], ["Urea, granular, Black Sea export", "يوريا محببة - البحر الأسود", "$410–445 / t", "2026-12-08"], ["Urea, prilled, China export", "يوريا (برِل) - تصدير الصين", "$330–340 / t", "2026-12-08"], ["Urea, delivered to Brazil", "يوريا واصلة البرازيل", "$430–450 / t", "2026-12-08"], ["Sulphur, Gulf export", "كبريت - تصدير الخليج", "$530–570 / t", "2026-12-08"]]}, {"tabs": ["com"], "en": "World Bank monthly fertiliser prices", "ar": "أسعار الأسمدة الشهرية - البنك الدولي", "src": [["World Bank Pink Sheet", "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf"], ["Agromer (potash, TSP)", "https://agromer.org/fertilizer-prices-2026/"]], "rows": [["Urea, Middle East", "يوريا - الشرق الأوسط", "$414.4 / t", "2026-11"], ["DAP (phosphate fertiliser)", "داب (سماد فوسفاتي)", "$779.8 / t", "2026-11"], ["TSP (super phosphate)", "تربل سوبر فوسفات", "$676 / t", "2026-11"], ["Potash", "البوتاس", "$354 / t", "2026-11"], ["Phosphate rock, North Africa", "صخر الفوسفات - شمال أفريقيا", "$130 / t", "2026-11"]]}, {"tabs": ["glance", "bond"], "en": "Egypt: borrowing rates and inflation", "ar": "مصر: أسعار الفائدة والتضخم", "src": [["Central Bank of Egypt: treasury bills", "https://www.cbe.org.eg/en/auctions/egp-t-bills"], ["Central Bank of Egypt: rates and inflation", "https://www.cbe.org.eg/en"]], "rows": [["Treasury bill, 3 months", "أذون خزانة ٣ أشهر", "25.13%", "2026-12-06"], ["Treasury bill, 6 months", "أذون خزانة ٦ أشهر", "25.719%", "2026-12-10"], ["Treasury bill, 9 months", "أذون خزانة ٩ أشهر", "26.235%", "2026-12-06"], ["Treasury bill, 12 months", "أذون خزانة ١٢ شهراً", "26.436%", "2026-12-10"], ["Central bank deposit rate", "فائدة الإيداع", "20%", "2026-10-29"], ["Central bank lending rate", "فائدة الإقراض", "21%", "2026-10-29"], ["Yearly inflation, cities (November)", "التضخم السنوي بالمدن (نوفمبر)", "14.3%", "2026-12-10"]]}, {"tabs": ["bond"], "en": "US yields: second source", "ar": "عوائد أمريكا: مصدر ثانٍ", "src": [["US Federal Reserve H.15", "https://www.federalreserve.gov/releases/h15/"]], "rows": [["2 years", "سنتان", "4.78%", "2026-12-09"], ["10 years", "١٠ سنوات", "4.92%", "2026-12-09"], ["30 years", "٣٠ سنة", "5.31%", "2026-12-09"]]}, {"tabs": ["news"], "en": "Dates to watch", "ar": "مواعيد مهمة", "src": [["الشرق بلومبرغ", "https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/"], ["Google Finance", "https://www.google.com/finance/"]], "rows": [["Oracle company results", "نتائج أعمال أوراكل", "", "2026-12-14"], ["Egypt central bank interest rate meeting", "اجتماع البنك المركزي المصري لتحديد الفائدة", "", "2026-12-17"], ["Micron, Nike and Accenture results", "نتائج ميكرون ونايكي وأكسنتشر", "", "2026-12-17"]]}, {"tabs": ["news"], "en": "News in brief", "ar": "موجز الأخبار", "src": [["الشرق بلومبرغ", "https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/"], ["CNBC عربية", "https://www.cnbcarabia.com/"], ["Google Finance", "https://www.google.com/finance/"]], "rows": [["US central bank raised its interest rate by a quarter point", "البنك المركزي الأمريكي رفع الفائدة ربع نقطة", "", "2026-12-09"], ["US main share indexes fell about 3% in one session", "المؤشرات الأمريكية الرئيسية هبطت نحو ٣٪ في جلسة واحدة", "", "2026-12-10"], ["US yearly inflation was 3.7% in November", "التضخم السنوي الأمريكي ٣٫٧٪ في نوفمبر", "", "2026-12-10"], ["Egypt raised the gas price for steel, petrochemical and non-nitrogen fertiliser plants by about 13%", "مصر رفعت سعر الغاز لمصانع الحديد والبتروكيماويات والأسمدة غير الأزوتية بنحو ١٣٪", "", "2026-12-10"]]}]};
+const WHERE={home:'glance',stocks:'stocks',goods:'com',rates:'bond',news:'news'};
+function dataCards(){
+  document.querySelectorAll('.extra').forEach(x=>x.remove());
+  const key=WHERE[tab];if(!key)return;
+  const make=html=>{const d=document.createElement('div');d.className='c h extra';d.innerHTML=html;return d};
+  let cards;
+  if(!extra)cards=[make('<div class="body warn">'+tx('Official figures file not loaded.','لم يتم تحميل ملف الأرقام الرسمية.')+'</div>')];
+  else{
+    const age=Math.floor((Date.parse(today())-Date.parse(extra.checked))/864e5);
+    cards=extra.sections.filter(x=>x.tabs.includes(key)).map(x=>make(
+      '<h2><b>'+clean(x[ar?'ar':'en'])+'</b><span>'+tx('checked ','آخر فحص ')+clean(extra.checked)+'</span></h2><div class="body">'+
+      (age>4?'<p class="warn">'+tx('Not checked for '+age+' days.','لم يتم التحديث منذ '+age+' يوماً')+'</p>':'')+
+      '<table>'+x.rows.map(w=>'<tr><th>'+clean(w[ar?1:0])+'</th>'+(w[2]?'<td dir="ltr"><b>'+clean(w[2])+'</b></td>':'')+'<td dir="ltr" style="color:var(--m);font-size:11px">'+clean(w[3])+'</td></tr>').join('')+'</table><p class="note" style="padding-top:8px">'+
+      tx('Sources: ','المصادر: ')+x.src.filter(l=>/^https:\/\//.test(l[1])).map(l=>'<a target="_blank" rel="noopener" href="'+clean(l[1])+'">'+clean(l[0])+'</a>').join(' · ')+'</p></div>'));
+  }
+  const tiles=$('page').querySelectorAll('.k');
+  if(tiles.length)tiles[tiles.length-1].after(...cards);else $('page').prepend(...cards);
+}
+/* Newest figures win: built-in snapshot, the folder next to the page, or the published copy */
+const ONLINE='https://raw.githubusercontent.com/tarek-y-ezz/mizan/main/prices.json';
+function use(d){
+  if(!d||!Array.isArray(d.sections)||(extra&&String(d.checked)<String(extra.checked)))return;
+  extra=d;dataCards();
+}
+function loadData(){
+  const s=document.createElement('script');s.src='Mizan-data/prices.js?t='+Date.now();
+  s.onload=()=>{s.remove();use(window.MIZAN_DATA);online()};
+  s.onerror=()=>{s.remove();online()};
+  document.head.appendChild(s);
+}
+function online(){fetch(ONLINE+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(use).catch(()=>{})}
+const KEY=['EGX:EGX30','FX_IDC:USDEGP','OANDA:XAUUSD','TVC:UKOIL','CAPITALCOM:DXY','FRED:DGS10','CAPITALCOM:VIX','CAPITALCOM:COPPER'];
+const SOURCES=[
+ [['My sites','مواقعي'],[['CNBC عربية','https://www.cnbcarabia.com/',['Arab markets & news','أسواق وأخبار عربية']],['الشرق بلومبرغ','https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/',['Egypt market news','أخبار السوق المصري']],['Bloomberg','https://www.bloomberg.com/europe',['World markets & news','أسواق وأخبار العالم']],['TradingView','https://www.tradingview.com/',['Charts','الرسوم البيانية']],['Google Finance','https://www.google.com/finance/',['Quotes & company dates','الأسعار ومواعيد الشركات']],['Yahoo Finance','https://finance.yahoo.com/',['US stocks & movers','الأسهم الأمريكية']],['MSN Money','https://www.msn.com/en-us/money',['Market summary','ملخص السوق']]]],
+ [['Official','رسمي'],[['البنك المركزي المصري','https://www.cbe.org.eg/en',['Rates & treasury bills','الفائدة وأذون الخزانة']],['البورصة المصرية','https://www.egx.com.eg',['Company announcements','إفصاحات الشركات']],['CAPMAS','https://www.capmas.gov.eg',['Egypt statistics','الإحصاء المصري']],['US Federal Reserve','https://www.federalreserve.gov',['US rates','الفائدة الأمريكية']],['CME FedWatch','https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html',['Expected US rate moves','توقعات الفائدة']],['SEC EDGAR','https://www.sec.gov/edgar/search/',['US company filings','إفصاحات أمريكا']]]],
+ [['World news','أخبار العالم'],[['Reuters','https://www.reuters.com/markets/',['Fast headlines','عناوين سريعة']],['Financial Times','https://www.ft.com/markets',['Europe & global (paid)','أوروبا والعالم (باشتراك)']],['Wall Street Journal','https://www.wsj.com/finance',['US companies (paid)','الشركات الأمريكية (باشتراك)']],['Nikkei Asia','https://asia.nikkei.com/',['Japan & Asia','اليابان وآسيا']]]],
+ [['Central banks & data','البنوك المركزية والبيانات'],[['European Central Bank','https://www.ecb.europa.eu',['Euro rates','فائدة اليورو']],['Bank of England','https://www.bankofengland.co.uk',['UK rates','فائدة بريطانيا']],['Bank of Japan','https://www.boj.or.jp/en/',['Japan rates','فائدة اليابان']],['FRED','https://fred.stlouisfed.org',['US economic figures','أرقام الاقتصاد الأمريكي']],['US Treasury','https://home.treasury.gov',['US government debt','الدين الأمريكي']],['US energy data','https://www.eia.gov',['Oil & gas stocks','مخزونات النفط والغاز']],['Trading Economics','https://tradingeconomics.com/calendar',['World release dates','مواعيد البيانات']]]],
+ [['Company filings & shipping','إفصاحات الشركات والشحن'],[['RNS (London)','https://www.londonstockexchange.com/news',['UK companies','شركات بريطانيا']],['SEDAR+','https://www.sedarplus.ca',['Canadian companies','شركات كندا']],['HKEXnews','https://www.hkexnews.hk',['Hong Kong companies','شركات هونج كونج']],['BamSEC','https://www.bamsec.com',['Search US filings','بحث في الإفصاحات']],['Quartr','https://quartr.com',['Company results calls','مكالمات نتائج الشركات']],['Freightos (FBX)','https://www.freightos.com/enterprise/terminal/freightos-baltic-index-global-container-pricing-index/',['Container shipping cost','تكلفة شحن الحاويات']]]]
+];
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('page').innerHTML='';$('note').textContent=L(NOTE[tab]);
+  if(tab==='home'){
+    KEY.forEach(k=>widget(card('k').id,'single-quote',{symbol:k}));
+    HOME.forEach(table);
+    table(pick('US yields & rates (%)','العوائد والفائدة الأمريكية (٪)',['FRED:DFF','FRED:DGS3MO','FRED:DGS2','FRED:DGS5','FRED:DGS10','FRED:DGS30']));
+  }else if(tab==='stocks'){
+    TABS.stocks[2].forEach(k=>table(G[k]));
+    widget(card('h',470,tx('Egypt: today’s map of the main shares','مصر: خريطة الأسهم الرئيسية')).id,'stock-heatmap',{dataSource:'EGXEGX30',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
+    widget(card('h',470,tx('US: today’s map of the main shares','أمريكا: خريطة الأسهم')).id,'stock-heatmap',{dataSource:'SPX500',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
+    widget(card('h',480,tx('US: biggest movers','أمريكا: الأكثر حركة')).id,'hotlists',{exchange:'US',showChart:false});
+    chartCard(TABS.stocks[2]);
+  }else if(tab==='news'){
+    widget(card('h',620,tx('Market headlines','أخبار الأسواق')).id,'timeline',{feedMode:'all_symbols',displayMode:'regular'});
+    widget(card('h',620,tx('Economic calendar','الأجندة الاقتصادية')).id,'events',{importanceFilter:'0,1',countryFilter:'us,eu,gb,jp,cn,sa,ae,eg'});
+    widget(card('h',420,tx('Egypt dates','مواعيد مصر')).id,'events',{importanceFilter:'-1,0,1',countryFilter:'eg'});
+    const m=card('',520,tx('World map: growth, jobs, debt, interest rate, inflation','خريطة العالم: النمو والبطالة والدين والفائدة والتضخم'));
+    if(!window.mapLoaded){const s=document.createElement('script');s.type='module';s.src='https://widgets.tradingview-widget.com/w/'+(ar?'ar_AE':'en')+'/tv-economic-map.js';document.head.appendChild(s);window.mapLoaded=true}
+    $(m.id).innerHTML='<tv-economic-map theme="dark" style="display:block;height:100%"></tv-economic-map>';
+  }else if(tab==='src'){
+    SOURCES.forEach(g=>{
+      const h=document.createElement('div');h.className='sec';h.textContent=L(g[0]);$('page').appendChild(h);
+      g[1].forEach(x=>{const a=document.createElement('a');a.className='go';a.href=x[1];a.target='_blank';a.rel='noopener';a.innerHTML='<b></b><small></small>';a.querySelector('b').textContent=x[0];a.querySelector('small').textContent=L(x[2]);$('page').appendChild(a)});
+    });
+  }else{TABS[tab][2].forEach(k=>table(G[k]));chartCard(TABS[tab][2])}
+  dataCards();
+}
+function tape(){widget('tape','ticker-tape',{displayMode:'compact',symbols:[['EGX:EGX30','EGX30'],['FX_IDC:USDEGP','USD/EGP'],['FOREXCOM:SPXUSD','S&P 500'],['OANDA:XAUUSD','Gold'],['TVC:UKOIL','Brent'],['FX:EURUSD','EUR/USD'],['BITSTAMP:BTCUSD','Bitcoin']].map(a=>({proName:a[0],title:a[1]}))})}
+/* ---------- market clocks (holidays are not tracked) ---------- */
+const MK=[
+ ['Cairo','القاهرة','Africa/Cairo',[0,1,2,3,4],[[570,600,'pre'],[600,855,'open'],[855,870,'close']]],
+ ['Riyadh','الرياض','Asia/Riyadh',[0,1,2,3,4],[[570,600,'pre'],[600,900,'open'],[900,920,'close']]],
+ ['London','لندن','Europe/London',[1,2,3,4,5],[[480,990,'open']]],
+ ['New York','نيويورك','America/New_York',[1,2,3,4,5],[[240,570,'pre'],[570,960,'open']]],
+ ['Tokyo','طوكيو','Asia/Tokyo',[1,2,3,4,5],[[540,690,'open'],[750,930,'open']]]];
+const LAB={open:['OPEN','مفتوح'],pre:['PRE-OPEN','قبل الافتتاح'],close:['CLOSING','الإغلاق'],shut:['closed','مغلق']};
+function clocks(){
+  const now=new Date();
+  $('clocks').innerHTML=MK.map(m=>{
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:m[2],weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+    const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday), min=+p.hour*60+ +p.minute;
+    let st='shut',end=0;
+    if(m[3].includes(day))for(const w of m[4])if(min>=w[0]&&min<w[1]){st=w[2];end=w[1]-min}
+    const left=end?` · ${Math.floor(end/60)}:${String(end%60).padStart(2,'0')}`:'';
+    return `<div class="clk ${st}">${m[ar?1:0]} <b dir="ltr">${p.hour}:${p.minute}</b><small>${LAB[st][ar?1:0]}${left}</small></div>`}).join('');
+}
+
+
+function language(){
+  document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+  $('lang').textContent=ar?'EN':'ع';
+  $('nav').innerHTML='';
+  Object.keys(TABS).forEach(k=>{const b=document.createElement('button');b.dataset.t=k;b.textContent=L(TABS[k]);b.onclick=()=>{tab=k;store.set('tab',k);render();scrollTo(0,0)};$('nav').appendChild(b)});
+  clocks();tape();render();
+}
+$('lang').onclick=()=>{ar=!ar;store.set('ar',ar);language()};
+language();loadData();setInterval(clocks,15000);setInterval(loadData,3600000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});
+</script>
+</body>
+</html>
