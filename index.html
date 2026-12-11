@@ -135,7 +135,7 @@ function card(cls,height,title,sub){
   const w=d.querySelector('.w');w.id='w'+(++n);$('page').appendChild(d);return {el:d,id:w.id};
 }
 const table=g=>{
-  const c=card('t',0,L(g)), narrow=innerWidth<1450;
+  const c=card('t',0,L(g)), narrow=innerWidth<1450||g[2].some(r=>r[0].startsWith('EGX:'));
   c.el.style.height=(narrow?70+g[2].length*61:108+g[2].length*36)+'px';
   if(narrow)widget(c.id,'market-overview',{showChart:false,showSymbolLogo:false,showFloatingTooltip:false,dateRange:'1D',tabs:[{title:L(g),symbols:g[2].map(r=>({s:r[0],d:r[ar?2:1]}))}]});
   else widget(c.id,'market-quotes',{showSymbolLogo:false,symbolsGroups:[{name:L(g),symbols:g[2].map(r=>({name:r[0],displayName:r[ar?2:1]}))}]});
