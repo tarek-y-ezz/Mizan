@@ -250,7 +250,7 @@ function language(){
 $('lang').onclick=()=>{ar=!ar;store.set('ar',ar);language()};
 let lastW=innerWidth,again;
 addEventListener('resize',()=>{clearTimeout(again);again=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>80){lastW=innerWidth;tape();render()}},400)});
-language();loadData();setInterval(clocks,15000);setInterval(loadData,3600000);
+addEventListener('load',()=>{language();loadData()});setInterval(clocks,15000);setInterval(loadData,3600000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});
 </script>
 </body>
