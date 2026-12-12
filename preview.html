@@ -54,10 +54,10 @@ select{font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l
 .go b{display:block;font-size:1.05em}.go small{color:var(--m)}
 .sec{color:var(--a);padding:6px 4px 0;font-size:.95em}
 .tw{overflow-x:auto}
-table.px{width:100%;border-collapse:collapse;font-size:.95em}
-table.px th,table.px td{padding:.5em .4em;text-align:center;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--th) 18%,var(--l));font-weight:400;vertical-align:middle}
+table.px{width:100%;border-collapse:collapse;font-size:.88em}
+table.px th,table.px td{padding:.45em .28em;text-align:center;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--th) 18%,var(--l));font-weight:400;vertical-align:middle}
 table.px thead th{font-size:.8em;color:var(--m);padding:.55em .4em}
-table.px th:first-child{text-align:start;position:sticky;inset-inline-start:0;white-space:normal;min-width:6.2em;max-width:9em;line-height:1.25;z-index:1;background:color-mix(in srgb,var(--th) 9%,#10161d)}
+table.px th:first-child{text-align:start;position:sticky;inset-inline-start:0;white-space:normal;min-width:5em;max-width:6.8em;line-height:1.25;z-index:1;background:color-mix(in srgb,var(--th) 9%,#10161d)}
 table.px tbody tr:nth-child(even) th:first-child{background:color-mix(in srgb,var(--th) 17%,#141c25)}
 table.px td.p{font-weight:600}
 table.px td b{display:block;font-weight:600;direction:ltr}
@@ -154,9 +154,9 @@ function card(cls,height,title,sub,col){
 }
 const IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){IO.unobserve(e.target);e.target._go&&e.target._go()}}),{rootMargin:'900px'});
 const PL=[['Day','يوم'],['Week','أسبوع'],['Month','شهر'],['Year','سنة']];
-const big=a=>a>=1000?a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):a>=100?a.toFixed(2):a>=10?a.toFixed(3):a>=1?a.toFixed(4):a.toFixed(5);
+const big=(a,ref)=>{const r=Math.abs(ref==null?a:ref),d=r>=100?2:r>=10?3:r>=1?4:5;return a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const fP=v=>v==null?'—':(v<0?'−':'')+big(Math.abs(v));
-const fC=v=>(v<0?'−':'+')+big(Math.abs(v));
+const fC=(v,p)=>(v<0?'−':'+')+big(Math.abs(v),p);
 const fQ=v=>v==null?'':(v<0?'−':'+')+Math.abs(v).toFixed(2)+'%';
 const table=(g,col)=>{
   const d=document.createElement('div');d.className='c sec';d.style.setProperty('--th',col||g.col||'#888');
@@ -178,7 +178,7 @@ function paint(){
     td[1].textContent=fP(r.p);
     for(let i=0;i<4;i++){const c=r.c[i],q=r.q[i],e=td[i+2];
       e.className=c==null?'':c>0?'up':c<0?'dn':'';
-      e.innerHTML=c==null?'<span class="na">—</span>':'<b>'+fC(c)+'</b><i>'+(r.k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>'}
+      e.innerHTML=c==null?'<span class="na">—</span>':'<b>'+fC(c,r.p)+'</b><i>'+(r.k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>'}
   });
   const t=CH?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CH.updated)):'';
   document.querySelectorAll('.sec .upd').forEach(e=>e.textContent=CH?tx('data ','البيانات ')+t:tx('loading…','جار التحميل…'));
