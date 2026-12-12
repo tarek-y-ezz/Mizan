@@ -127,6 +127,7 @@ const HOME=[
 ];
 const TABS={
  home:['Home','الرئيسية'],
+ my:['My list','قائمتي'],
  eg:['Egypt','مصر',['egold','egfx']],
  tools:['Investor tools','أدوات المستثمر',['sect','etfeq','etfbd']],
  stocks:['Stocks','الأسهم',['us','eu','me']],
@@ -142,6 +143,7 @@ const NOTE={
  stocks:['World index prices are broker quotes, not official exchange prices. A “fund” is a US-listed fund holding that country’s shares, in dollars.','أسعار المؤشرات العالمية من وسطاء وليست أسعار البورصة الرسمية. «صندوق» يعني صندوقاً أمريكياً يملك أسهم تلك الدولة بالدولار.'],
  fx:['Egyptian pound rows show pounds for one unit of the other currency.','صفوف الجنيه تعرض عدد الجنيهات مقابل وحدة واحدة.'],
  tools:['Funds are baskets of shares or bonds you buy like one share. Results dates and dividend figures come from a data provider and can change: confirm with the company before acting.','الصناديق سلال من الأسهم أو السندات تُشترى كسهم واحد. مواعيد النتائج وأرقام التوزيعات من مزود بيانات وقد تتغير: تأكد من الشركة قبل أي قرار.'],
+ my:['Your list is saved on this device only. It is not shared with your other devices.','قائمتك محفوظة على هذا الجهاز فقط ولا تنتقل إلى أجهزتك الأخرى.'],
  eg:['Gold is world price × the dollar rate, so local jewellers (who add a margin and making charges) will quote more. Rates and inflation come from the Central Bank of Egypt and are checked daily.','الذهب هنا = السعر العالمي × سعر الدولار، لذا يطلب الصاغة سعراً أعلى (هامش ومصنعية). الفائدة والتضخم من البنك المركزي المصري ويُراجعان يومياً.'],
  fut:['A future is a contract to buy or sell later at a price fixed today. “Front month” is the nearest contract; later months show what the market expects. Prices are in each contract’s own currency, and may be 10–15 minutes late.','العقد الآجل اتفاق على الشراء أو البيع لاحقاً بسعر يُحدد اليوم. «الشهر الأقرب» هو أقرب عقد، والأشهر التالية تُظهر توقعات السوق. الأسعار بعملة كل عقد وقد تتأخر ١٠–١٥ دقيقة.'],
  goods:['Prices are in US dollars from brokers. Monthly rows and shipping cost are not live.','الأسعار بالدولار من وسطاء. الصفوف الشهرية وتكلفة الشحن ليست لحظية.'],
@@ -153,8 +155,8 @@ let ar=store.get('ar',true), tab=store.get('tab','home');
 const SIZES=[0.85,1,1.15,1.3,1.5];let fsI=store.get('fsI',1);if(!(fsI>=0&&fsI<SIZES.length))fsI=1;let FS=SIZES[fsI];
 let PER=store.get('per','1D');
 const PERS=[['1D','Day','يوم'],['1M','Month','شهر'],['3M','3 months','٣ أشهر'],['12M','Year','سنة']];
-const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',eg:'#e0525e',tools:'#3fb8af',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
-const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',eg:'🏛',tools:'🧰',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
+const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',eg:'#e0525e',my:'#f2c94c',tools:'#3fb8af',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
+const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',eg:'🏛',my:'⭐',tools:'🧰',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
 const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',egold:'#e3b341',gov10:'#b79cf5',sect:'#3fb8af',etfeq:'#4f8cff',etfbd:'#a78bfa',egfx:'#e0525e',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
 Object.keys(G).forEach(k=>{G[k].col=GC[k]});
 document.documentElement.style.setProperty('--fs',FS);
@@ -206,6 +208,7 @@ function paint(){
       e.innerHTML=c==null?'<span class="na">—</span>':'<b>'+fC(c,r.p)+'</b><i>'+(r.k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>'}
   });
   const t=CH?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CH.updated)):'';
+  if(window.myRedraw)window.myRedraw();
   document.querySelectorAll('.sec .upd').forEach(e=>e.textContent=CH?tx('data ','البيانات ')+t:tx('loading…','جار التحميل…'));
 }
 function derive(d){
@@ -365,11 +368,52 @@ function screenerCard(){
   const draw=()=>{const m=sel.value;widget(c.id,'screener',{market:m==='crypto'?undefined:m,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true,...(m==='crypto'?{screener_type:'crypto_mkt'}:{})})};
   sel.onchange=draw;draw();
 }
+
+/* ---------- my list (saved on this device) ---------- */
+function ensureEgx(cb){if(EGX)return cb();fetch(EGXURL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rows){EGX=j;cb()}}).catch(()=>{})}
+function myCard(){
+  let my=[];try{my=JSON.parse(store.get('my','[]'))||[]}catch(e){}
+  if(!Array.isArray(my))my=[];
+  const save=()=>store.set('my',JSON.stringify(my));
+  const d=document.createElement('div');d.className='c sec';d.style.setProperty('--th','#f2c94c');
+  d.innerHTML='<h2><b></b><span class="upd"></span></h2><div style="padding:8px 10px;display:flex;gap:8px"><input class="srch" style="flex:1" list="mydl" autocomplete="off"><button class="mbtn"></button></div><datalist id="mydl"></datalist><div class="tw"><table class="px egx"><thead><tr></tr></thead><tbody></tbody></table></div><p class="note" style="padding:6px 12px 10px"></p>';
+  d.querySelector('h2 b').textContent=tx('My list','قائمتي');
+  const inp=d.querySelector('input');inp.placeholder=tx('Type a name or code to add (stock, currency, metal, fund…)','اكتب اسماً أو رمزاً للإضافة (سهم، عملة، معدن، صندوق…)');
+  d.querySelector('.mbtn').textContent=tx('Add','إضافة');
+  d.querySelector('p.note').textContent=tx('Tap a name to open its chart. Saved on this device only.','اضغط على الاسم لفتح الرسم. محفوظة على هذا الجهاز فقط.');
+  const tr=d.querySelector('thead tr');['',tx('Last','آخر سعر'),tx('Day','يوم'),tx('Week','أسبوع'),tx('Month','شهر'),tx('Year','سنة'),''].forEach(h=>{const t=document.createElement('th');t.textContent=h;tr.appendChild(t)});
+  const U=new Map();
+  Object.values(G).forEach(g=>g[2].forEach(r=>{if(!r[0].startsWith('CALC:')&&!U.has(r[0]))U.set(r[0],r[ar?2:1]+'  ·  '+r[0].split(':')[1])}));
+  const dl=d.querySelector('datalist'),byLabel=new Map();
+  const fill=()=>{dl.innerHTML='';U.forEach((lab,k)=>{byLabel.set(lab.toLowerCase(),k);const o=document.createElement('option');o.value=lab;dl.appendChild(o)})};
+  const tb=d.querySelector('tbody');
+  const cell=(c,q,p,k)=>q==null&&c==null?'<span class="na">—</span>':(c==null?'':'<b>'+fC(c,p)+'</b>')+'<i>'+(k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>';
+  const draw=()=>{
+    tb.innerHTML='';
+    if(!my.length){tb.innerHTML='<tr><td colspan="7" style="padding:1.2em;white-space:normal">'+tx('Nothing yet. Add items above.','لا شيء بعد. أضف عناصر من الأعلى.')+'</td></tr>'}
+    my.forEach(k=>{
+      let r=CH&&CH.rows[k],name=U.get(k)?U.get(k).split('  ·  ')[0]:k,p,c=[],q=[],kind='pct';
+      if(r){p=r.p;c=r.c;q=r.q;kind=r.k}
+      else if(EGX){const x=EGX.rows.find(y=>y[0]===k);if(x){p=x[3];q=[x[4],x[5],x[6],x[7]];name=x[2]}}
+      const row=document.createElement('tr');row.innerHTML='<th><span></span><small></small></th><td class="p"></td><td></td><td></td><td></td><td></td><td></td>';
+      row.querySelector('span').textContent=name;row.querySelector('small').textContent=k;
+      const t=row.children;t[1].textContent=p==null?'—':fP(p);
+      for(let i=0;i<4;i++){t[i+2].innerHTML=cell(c[i],q[i],p,kind);const v=c[i]!=null?c[i]:q[i];t[i+2].className=v==null?'':v>0?'up':v<0?'dn':''}
+      const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label',tx('Remove','حذف'));x.style.cssText='background:none;border:0;color:var(--m);font-size:1.1em;cursor:pointer';x.onclick=e=>{e.stopPropagation();my=my.filter(z=>z!==k);save();draw()};t[6].appendChild(x);
+      row.onclick=()=>stockPanel(k,true);tb.appendChild(row)});
+    d.querySelector('.upd').textContent=CH?tx('data ','البيانات ')+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CH.updated)):'';
+  };
+  const add=()=>{const v=inp.value.trim();if(!v)return;let k=byLabel.get(v.toLowerCase());if(!k){const up=v.toUpperCase();k=U.has(up)?up:/^[A-Z0-9_.!-]+:[A-Z0-9_.!-]+$/.test(up)?up:null}
+    if(!k){inp.style.borderColor='var(--dn)';return}inp.style.borderColor='';if(!my.includes(k)){my.push(k);save()}inp.value='';draw()};
+  d.querySelector('.mbtn').onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add()};
+  $('page').appendChild(d);fill();draw();window.myRedraw=()=>{if(document.body.contains(d))draw()};
+  ensureEgx(()=>{EGX.rows.forEach(x=>{if(!U.has(x[0]))U.set(x[0],x[2]+'  ·  '+x[1])});if(document.body.contains(d)){fill();draw()}});
+}
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
   document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
   $('sub').style.display='none';
-  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','eg','tools','stocks','fx','goods','fut','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
+  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','my','eg','tools','stocks','fx','goods','fut','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
   if(tab==='home'){
     table(['Key numbers','أهم الأرقام',[['EGX:EGX30','EGX 30','EGX 30'],['FX_IDC:USDEGP','Dollar in pounds','الدولار بالجنيه'],['OANDA:XAUUSD','Gold','الذهب'],['TVC:UKOIL','Brent oil','خام برنت'],['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FRED:DGS10','US 10-year yield','عائد أمريكا ١٠ سنوات'],['CAPITALCOM:VIX','Fear index (VIX)','مؤشر الخوف'],['CAPITALCOM:COPPER','Copper','النحاس']]],'#e3b341');
     HOME.forEach(g=>table(g));
@@ -380,6 +424,8 @@ function render(){
     widget(card('h',470,tx('Egypt: today’s map of the main shares','مصر: خريطة الأسهم الرئيسية'),'','#5b9bff').id,'stock-heatmap',{dataSource:'EGXEGX30',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',470,tx('US: today’s map of the main shares','أمريكا: خريطة الأسهم'),'','#3f7ae0').id,'stock-heatmap',{dataSource:'SPX500',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',480,tx('US: biggest movers','أمريكا: الأكثر حركة'),'','#7d8cff').id,'hotlists',{exchange:'US',showChart:false});
+  }else if(tab==='my'){
+    myCard();
   }else if(tab==='fx'){
     TABS.fx[2].forEach(k=>table(G[k]));
     widget(card('h',520,tx('Crypto map (size = value, colour = today’s change)','خريطة العملات الرقمية (الحجم = القيمة، اللون = تغير اليوم)'),'',TC[tab]).id,'crypto-coins-heatmap',{dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false});
