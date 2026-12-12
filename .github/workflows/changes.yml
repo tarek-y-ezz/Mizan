@@ -1,0 +1,14 @@
+name: update-changes
+on:
+  push:
+    paths: ['tools/**','.github/workflows/changes.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/diag.py
