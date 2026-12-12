@@ -60,6 +60,7 @@ table.px thead th{font-size:.8em;color:var(--m);padding:.55em .4em}
 table.px th:first-child{text-align:start;position:sticky;inset-inline-start:0;white-space:normal;min-width:5em;max-width:6.8em;line-height:1.25;z-index:1;background:color-mix(in srgb,var(--th) 9%,#10161d)}
 table.px tbody tr:nth-child(even) th:first-child{background:color-mix(in srgb,var(--th) 17%,#141c25)}
 table.px td.p{font-weight:600}
+table.px th small{display:block;color:var(--m);font-size:.78em;direction:ltr;text-align:start}
 .srch{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:.55em .7em;max-width:none}
 .mbtn{font:inherit;background:color-mix(in srgb,var(--th) 22%,var(--bg));color:var(--t);border:1px solid var(--th);border-radius:8px;padding:.5em 1.2em;cursor:pointer}
 table.egx thead th{cursor:pointer;user-select:none}table.egx tbody tr{cursor:pointer}
@@ -116,6 +117,8 @@ const G={
  egfx:['Egyptian pound: what one unit costs','الجنيه المصري: سعر الوحدة بالجنيه',[['FX_IDC:USDEGP','US dollar','الدولار الأمريكي'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','British pound','الجنيه الإسترليني'],['CALC:SAREGP','Saudi riyal','الريال السعودي','FX_IDC:USDEGP/FX_IDC:USDSAR'],['CALC:AEDEGP','UAE dirham','الدرهم الإماراتي','FX_IDC:USDEGP/FX_IDC:USDAED'],['CALC:KWDEGP','Kuwaiti dinar','الدينار الكويتي','FX_IDC:USDEGP/FX_IDC:USDKWD']]]
 ,
  gov10:['Government 10-year yields (live)','عوائد السندات الحكومية ١٠ سنوات (لحظي)',[['TVC:US10Y','United States','أمريكا'],['TVC:DE10Y','Germany','ألمانيا'],['TVC:GB10Y','United Kingdom','بريطانيا'],['TVC:FR10Y','France','فرنسا'],['TVC:IT10Y','Italy','إيطاليا'],['TVC:ES10Y','Spain','إسبانيا'],['TVC:JP10Y','Japan','اليابان'],['TVC:CA10Y','Canada','كندا'],['TVC:AU10Y','Australia','أستراليا'],['TVC:CN10Y','China','الصين'],['TVC:IN10Y','India','الهند'],['TVC:TR10Y','Turkey','تركيا'],['TVC:BR10Y','Brazil','البرازيل'],['TVC:ZA10Y','South Africa','جنوب أفريقيا'],['TVC:MX10Y','Mexico','المكسيك'],['TVC:KR10Y','South Korea','كوريا الجنوبية']]]
+,
+ fdt:['Later contracts: metals & farm goods (about 1 and 2 years ahead)','عقود أبعد: المعادن والمحاصيل (بعد سنة وسنتين تقريباً)',[['COMEX:GC~12','Gold: about 1 year ahead','الذهب: بعد سنة تقريباً'],['COMEX:GC~24','Gold: about 2 years ahead','الذهب: بعد سنتين تقريباً'],['COMEX:SI~12','Silver: about 1 year ahead','الفضة: بعد سنة تقريباً'],['COMEX:SI~24','Silver: about 2 years ahead','الفضة: بعد سنتين تقريباً'],['COMEX:HG~12','Copper: about 1 year ahead','النحاس: بعد سنة تقريباً'],['COMEX:HG~24','Copper: about 2 years ahead','النحاس: بعد سنتين تقريباً'],['CBOT:ZW~12','Wheat: about 1 year ahead','القمح: بعد سنة تقريباً'],['CBOT:ZW~24','Wheat: about 2 years ahead','القمح: بعد سنتين تقريباً'],['CBOT:ZC~12','Corn: about 1 year ahead','الذرة: بعد سنة تقريباً'],['CBOT:ZC~24','Corn: about 2 years ahead','الذرة: بعد سنتين تقريباً'],['CBOT:ZS~12','Soybeans: about 1 year ahead','فول الصويا: بعد سنة تقريباً'],['CBOT:ZS~24','Soybeans: about 2 years ahead','فول الصويا: بعد سنتين تقريباً'],['ICEUS:SB~12','Sugar: about 1 year ahead','السكر: بعد سنة تقريباً'],['ICEUS:SB~24','Sugar: about 2 years ahead','السكر: بعد سنتين تقريباً'],['ICEUS:KC~12','Coffee: about 1 year ahead','البن: بعد سنة تقريباً'],['ICEUS:KC~24','Coffee: about 2 years ahead','البن: بعد سنتين تقريباً']]]
 };
 
 const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
@@ -133,7 +136,7 @@ const TABS={
  stocks:['Stocks','الأسهم',['us','eu','me']],
  fx:['Currencies','العملات',['major','egp','emfx','crypto']],
  goods:['Commodities','السلع',['metal','energy','agri','monthly','ship']],
- fut:['Futures','العقود الآجلة',['fen','fcv','fmt','fag','fix','fcu']],
+ fut:['Futures','العقود الآجلة',['fen','fcv','fmt','fag','fdt','fix','fcu']],
  rates:['Yields','العوائد',['gov10','curve','world10','rates','spread','bondfut']],
  news:['News & dates','الأخبار والمواعيد'],
  src:['My sources','مصادري']
@@ -157,8 +160,8 @@ let PER=store.get('per','1D');
 const PERS=[['1D','Day','يوم'],['1M','Month','شهر'],['3M','3 months','٣ أشهر'],['12M','Year','سنة']];
 const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',eg:'#e0525e',my:'#f2c94c',tools:'#3fb8af',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
 const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',eg:'🏛',my:'⭐',tools:'🧰',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
-const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',egold:'#e3b341',gov10:'#b79cf5',sect:'#3fb8af',etfeq:'#4f8cff',etfbd:'#a78bfa',egfx:'#e0525e',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
-Object.keys(G).forEach(k=>{G[k].col=GC[k]});
+const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',egold:'#e3b341',fdt:'#c9b458',gov10:'#b79cf5',sect:'#3fb8af',etfeq:'#4f8cff',etfbd:'#a78bfa',egfx:'#e0525e',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
+Object.keys(G).forEach(k=>{G[k].col=GC[k]});G.fdt.nochart=1;
 document.documentElement.style.setProperty('--fs',FS);
 if(!TABS[tab])tab='home';
 const L=a=>a[ar?1:0], tx=(e,a)=>ar?a:e;
@@ -190,8 +193,9 @@ const table=(g,col)=>{
   d.innerHTML='<h2><b></b><span class="upd"></span></h2><div class="tw"><table class="px"><thead><tr><th></th><th>'+tx('Last','آخر سعر')+'</th>'+PL.map(p=>'<th>'+(ar?p[1]:p[0])+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class="chs"><div class="chh"><span>'+tx('Chart','الرسم البياني')+'</span><select aria-label="'+tx('Chart symbol','اختر الرمز')+'"></select></div><div class="w chw"></div></div>';
   d.querySelector('h2 b').textContent=L(g);
   const tb=d.querySelector('tbody'),sel=d.querySelector('select');
-  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);sel.appendChild(new Option(r[ar?2:1],r[3]||r[0]))});
+  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.dataset.n=r[ar?2:1];tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);sel.appendChild(new Option(r[ar?2:1],r[3]||r[0]))});
   $('page').appendChild(d);
+  if(g.nochart){d.querySelector('.chs').remove();return}
   const host=d.querySelector('.chw');host.id='w'+(++n);
   const draw=()=>{const s=sel.value,slow=/^(FRED|INDEX):/.test(s);widget(host.id,'advanced-chart',{autosize:true,symbol:s,interval:slow?'D':'60',timezone:'Africa/Cairo',theme:'dark',style:slow?'2':'1',hide_side_toolbar:true,allow_symbol_change:false,calendar:false})};
   d._go=draw;sel.onchange=draw;IO.observe(d);
@@ -203,6 +207,7 @@ function paint(){
     const r=CH&&CH.rows[tr.dataset.s],td=tr.children;
     if(!r){for(let i=1;i<6;i++)td[i].innerHTML='<span class="na">—</span>';return}
     td[1].textContent=fP(r.p);
+    if(r.m){const h=tr.firstChild;h.textContent=tr.dataset.n;const sm=document.createElement('small');sm.textContent=r.m;h.appendChild(sm)}
     for(let i=0;i<4;i++){const c=r.c[i],q=r.q[i],e=td[i+2];
       e.className=c==null?'':c>0?'up':c<0?'dn':'';
       e.innerHTML=c==null?'<span class="na">—</span>':'<b>'+fC(c,r.p)+'</b><i>'+(r.k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>'}

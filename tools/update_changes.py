@@ -22,11 +22,20 @@ SC={k:k for k in DIRECT+FUT+ETF+CRY+YLD}; SC.update(ALT)
 # later contract months are not known as '2!','3!' to the data source, so look up dated contracts and pick the n-th one still trading
 CURVE={('NYMEX','CL'):[2,3,6,12,24],('ICEEUR','BRN'):[2,3,6,12,24],('NYMEX','NG'):[2,3,6,12,24]}
 MC='FGHJKMNQUVXZ'
+MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+# metals and farm goods: pick the listed contract closest to 12 and 24 months from today
+HZ=[('COMEX','GC'),('COMEX','SI'),('COMEX','HG'),('CBOT','ZW'),('CBOT','ZC'),('CBOT','ZS'),('ICEUS','SB'),('ICEUS','KC')]
+def months(n=30):
+    d=dt.date.today()
+    for i in range(0,n):
+        m=d.month-1+i;yield d.year+m//12,m%12
 def cands():
     d=dt.date.today();out=[]
     for ex,root in CURVE:
         for i in range(0,32):
             m=d.month-1+i;y=d.year+m//12;out.append(f'{ex}:{root}{MC[m%12]}{y}')
+    for ex,root in HZ:
+        for y,m in months(): out.append(f'{ex}:{root}{MC[m]}{y}')
     return out
 FRED_PCT='PIORECRUSDM PNGASEUUSDM PNGASJPUSDM PCOALAUUSDM PPOILUSDM PSUNOUSDM PRICENPQUSDM WPU0652013A WPU101'.split()
 FRED_PTS='''DGS1MO DGS3MO DGS6MO DGS1 DGS2 DGS3 DGS5 DGS7 DGS10 DGS20 DGS30 DFF SOFR MORTGAGE30US T10Y2Y DFII10 T10YIE BAMLC0A0CM BAMLH0A0HYM2
@@ -107,6 +116,18 @@ def main(out):
         for n in ns:
             if len(live)>=n: rows[f'{ex}:{root}{n}!']=dict({a:b for a,b in got[live[n-1][1]].items() if a!='x'},k='pct')
             else: miss.append(f'{ex}:{root}{n}!')
+    for ex,root in HZ:
+        c=[]
+        for s,v in got.items():
+            if s.startswith(f'{ex}:{root}') and len(s)==len(f'{ex}:{root}')+5 and s[len(ex)+1+len(root)] in MC and s[-4:].isdigit() and v.get('x') and v['x']>=today:
+                y=int(s[-4:]);m=MC.index(s[len(ex)+1+len(root)]);c.append((y*12+m,s))
+        t0=dt.date.today();base=t0.year*12+t0.month-1
+        for h in (12,24):
+            best=min(c,key=lambda z:abs(z[0]-(base+h)),default=None)
+            key=f'{ex}:{root}~{h}'
+            if best and abs(best[0]-(base+h))<=2:
+                rows[key]=dict({a:b for a,b in got[best[1]].items() if a!='x'},k='pct',m=f'{MN[best[0]%12]} {best[0]//12}')
+            else: miss.append(key)
     jobs=[(f'FRED:{s}',s,'pct') for s in FRED_PCT]+[(f'FRED:{s}',s,'pts') for s in FRED_PTS]
     def run(j):
         try: return j[0],fred(j[1],j[2]),None
