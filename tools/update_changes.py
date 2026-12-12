@@ -67,6 +67,18 @@ def fred(sid,kind):
     refs=[r1,ref(bars,back(ld,days=7)),ref(bars,back(ld,months=1)),ref(bars,back(ld,months=12))]
     return {'p':px,'d':ld.isoformat(),'k':kind,'c':[None if r is None else px-r for r in refs],
             'q':[None if (r is None or r==0 or kind=='pts') else (px-r)/abs(r)*100 for r in refs]}
+def egx(out):
+    cols=['name','description','close','change','Perf.W','Perf.1M','Perf.Y','volume','market_cap_basic']
+    body=json.dumps({'filter':[{'left':'type','operation':'equal','right':'stock'}],'columns':cols,'range':[0,600],'sort':{'sortBy':'market_cap_basic','sortOrder':'desc'}}).encode()
+    j=json.loads(get('https://scanner.tradingview.com/egypt/scan',body,{'Content-Type':'application/json'}))
+    rows=[]
+    for it in j['data']:
+        d=it['d']
+        if d[2] is None: continue
+        r=[it['s'],d[0],d[1] or d[0],d[2]]+[None if v is None else round(v,3) for v in d[3:7]]+[None if d[7] is None else int(d[7]),None if d[8] is None else float(f'{d[8]:.6g}')]
+        rows.append(r)
+    json.dump({'updated':dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),'rows':rows},open(out,'w'),separators=(',',':'))
+    print('egx rows',len(rows))
 def main(out):
     rows={};miss=[]
     got=scan()
@@ -93,5 +105,7 @@ def main(out):
     json.dump({'updated':dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),'rows':rows,'missing':miss},open(out,'w'),separators=(',',':'))
     print('rows',len(rows),'missing',len(miss))
     for m in miss: print('  -',m)
+    try: egx(out.replace('changes.json','egx.json'))
+    except Exception as e: print('egx failed',repr(e)[:120])
     if len(rows)<60: sys.exit(1)
 if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else 'changes.json')
