@@ -14,8 +14,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tools/diag.py
       - run: python3 tools/update_changes.py /tmp/changes.json
       - name: Publish to the data branch
         run: |
