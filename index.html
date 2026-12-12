@@ -91,7 +91,7 @@ const G={
  major:['Major currencies','العملات الرئيسية',[['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FX:EURUSD','EUR/USD','يورو/دولار'],['FX:GBPUSD','GBP/USD','استرليني/دولار'],['FX:USDJPY','USD/JPY','دولار/ين'],['FX:USDCHF','USD/CHF','دولار/فرنك'],['FX:AUDUSD','AUD/USD','أسترالي/دولار'],['FX:USDCAD','USD/CAD','دولار/كندي'],['FX:NZDUSD','NZD/USD','نيوزيلندي/دولار']]],
  egp:['Egyptian pound','الجنيه المصري',[['FX_IDC:USDEGP','Dollar','الدولار'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','Sterling','الاسترليني']]],
  emfx:['Arab & emerging currencies','العملات العربية والناشئة',[['FX_IDC:USDSAR','USD/SAR','ريال سعودي'],['FX_IDC:USDAED','USD/AED','درهم إماراتي'],['FX_IDC:USDKWD','USD/KWD','دينار كويتي'],['FX_IDC:USDTRY','USD/TRY','ليرة تركية'],['FX_IDC:USDCNY','USD/CNY','يوان صيني'],['FX_IDC:USDINR','USD/INR','روبية هندية'],['FX_IDC:USDZAR','USD/ZAR','راند'],['FX_IDC:USDBRL','USD/BRL','ريال برازيلي'],['FX_IDC:USDMXN','USD/MXN','بيزو مكسيكي']]],
- crypto:['Crypto','العملات الرقمية',[['BITSTAMP:BTCUSD','Bitcoin','بيتكوين'],['BITSTAMP:ETHUSD','Ethereum','إيثريوم']]],
+ crypto:['Crypto','العملات الرقمية',[['BITSTAMP:BTCUSD','Bitcoin','بيتكوين'],['BITSTAMP:ETHUSD','Ethereum','إيثريوم'],['BINANCE:BNBUSD','BNB','بي إن بي'],['BINANCE:SOLUSD','Solana','سولانا'],['BITSTAMP:XRPUSD','XRP','إكس آر بي'],['BITSTAMP:ADAUSD','Cardano','كاردانو'],['BINANCE:DOGEUSD','Dogecoin','دوجكوين'],['BINANCE:TRXUSDT','Tron','ترون'],['COINBASE:AVAXUSD','Avalanche','أفالانش'],['COINBASE:LINKUSD','Chainlink','تشين لينك'],['COINBASE:DOTUSD','Polkadot','بولكادوت'],['BITSTAMP:LTCUSD','Litecoin','لايتكوين']]],
  metal:['Metals','المعادن',[['OANDA:XAUUSD','Gold','الذهب'],['OANDA:XAGUSD','Silver','الفضة'],['OANDA:XPTUSD','Platinum','البلاتين'],['OANDA:XPDUSD','Palladium','البلاديوم'],['CAPITALCOM:COPPER','Copper','النحاس'],['CAPITALCOM:ALUMINUM','Aluminium','الألومنيوم'],['CAPITALCOM:NICKEL','Nickel','النيكل'],['CAPITALCOM:LEAD','Lead','الرصاص'],['PEPPERSTONE:ZINC','Zinc','الزنك'],['FRED:PIORECRUSDM','Iron ore (month)','خام الحديد (شهري)']]],
  energy:['Energy','الطاقة',[['TVC:UKOIL','Brent oil','خام برنت'],['TVC:USOIL','US oil (WTI)','الخام الأمريكي'],['CAPITALCOM:NATURALGAS','Natural gas','الغاز الطبيعي'],['CAPITALCOM:GASOLINE','Gasoline','البنزين'],['CAPITALCOM:HEATINGOIL','Heating oil','زيت التدفئة']]],
  agri:['Food & farm goods','السلع الزراعية',[['OANDA:WHEATUSD','Wheat','القمح'],['OANDA:CORNUSD','Corn','الذرة'],['OANDA:SOYBNUSD','Soybeans','فول الصويا'],['OANDA:SUGARUSD','Sugar','السكر'],['CAPITALCOM:COFFEE','Coffee','البن'],['CAPITALCOM:COCOA','Cocoa','الكاكاو'],['CAPITALCOM:COTTON','Cotton','القطن'],['CAPITALCOM:LIVECATTLE','Live cattle','الماشية']]],
@@ -114,6 +114,8 @@ const G={
  etfbd:['Bond, commodity & other funds','صناديق السندات والسلع وغيرها',[['NASDAQ:TLT','US bonds 20y+ (TLT)','سندات أمريكية +٢٠ سنة'],['NASDAQ:IEF','US bonds 7–10y (IEF)','سندات أمريكية ٧–١٠ سنوات'],['NASDAQ:BND','US total bond market (BND)','سوق السندات الأمريكي'],['AMEX:LQD','Company bonds, safe (LQD)','سندات شركات آمنة'],['AMEX:HYG','Company bonds, risky (HYG)','سندات شركات عالية المخاطر'],['AMEX:GLD','Gold fund (GLD)','صندوق الذهب'],['AMEX:SLV','Silver fund (SLV)','صندوق الفضة'],['AMEX:USO','US oil fund (USO)','صندوق النفط'],['AMEX:UNG','Natural gas fund (UNG)','صندوق الغاز الطبيعي'],['AMEX:VNQ','Real estate fund (VNQ)','صندوق العقارات'],['AMEX:UUP','Dollar fund (UUP)','صندوق الدولار'],['AMEX:BITO','Bitcoin futures fund (BITO)','صندوق عقود بيتكوين'],['NASDAQ:IBIT','Bitcoin fund (IBIT)','صندوق بيتكوين']]],
  sect:['US sectors today (sector funds)','قطاعات السوق الأمريكي (صناديق القطاعات)',[['AMEX:XLK','Technology','التكنولوجيا'],['AMEX:XLF','Financials','المالية'],['AMEX:XLE','Energy','الطاقة'],['AMEX:XLV','Health care','الرعاية الصحية'],['AMEX:XLY','Consumer, non-essential','سلع استهلاكية كمالية'],['AMEX:XLP','Consumer, essentials','سلع استهلاكية أساسية'],['AMEX:XLI','Industrials','الصناعة'],['AMEX:XLU','Utilities','المرافق'],['AMEX:XLB','Materials','المواد الأولية'],['AMEX:XLRE','Real estate','العقارات'],['AMEX:XLC','Communications','الاتصالات']]],
  egfx:['Egyptian pound: what one unit costs','الجنيه المصري: سعر الوحدة بالجنيه',[['FX_IDC:USDEGP','US dollar','الدولار الأمريكي'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','British pound','الجنيه الإسترليني'],['CALC:SAREGP','Saudi riyal','الريال السعودي','FX_IDC:USDEGP/FX_IDC:USDSAR'],['CALC:AEDEGP','UAE dirham','الدرهم الإماراتي','FX_IDC:USDEGP/FX_IDC:USDAED'],['CALC:KWDEGP','Kuwaiti dinar','الدينار الكويتي','FX_IDC:USDEGP/FX_IDC:USDKWD']]]
+,
+ gov10:['Government 10-year yields (live)','عوائد السندات الحكومية ١٠ سنوات (لحظي)',[['TVC:US10Y','United States','أمريكا'],['TVC:DE10Y','Germany','ألمانيا'],['TVC:GB10Y','United Kingdom','بريطانيا'],['TVC:FR10Y','France','فرنسا'],['TVC:IT10Y','Italy','إيطاليا'],['TVC:ES10Y','Spain','إسبانيا'],['TVC:JP10Y','Japan','اليابان'],['TVC:CA10Y','Canada','كندا'],['TVC:AU10Y','Australia','أستراليا'],['TVC:CN10Y','China','الصين'],['TVC:IN10Y','India','الهند'],['TVC:TR10Y','Turkey','تركيا'],['TVC:BR10Y','Brazil','البرازيل'],['TVC:ZA10Y','South Africa','جنوب أفريقيا'],['TVC:MX10Y','Mexico','المكسيك'],['TVC:KR10Y','South Korea','كوريا الجنوبية']]]
 };
 
 const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
@@ -131,7 +133,7 @@ const TABS={
  fx:['Currencies','العملات',['major','egp','emfx','crypto']],
  goods:['Commodities','السلع',['metal','energy','agri','monthly','ship']],
  fut:['Futures','العقود الآجلة',['fen','fcv','fmt','fag','fix','fcu']],
- rates:['Yields','العوائد',['curve','world10','rates','spread','bondfut']],
+ rates:['Yields','العوائد',['gov10','curve','world10','rates','spread','bondfut']],
  news:['News & dates','الأخبار والمواعيد'],
  src:['My sources','مصادري']
 };
@@ -153,7 +155,7 @@ let PER=store.get('per','1D');
 const PERS=[['1D','Day','يوم'],['1M','Month','شهر'],['3M','3 months','٣ أشهر'],['12M','Year','سنة']];
 const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',eg:'#e0525e',tools:'#3fb8af',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
 const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',eg:'🏛',tools:'🧰',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
-const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',egold:'#e3b341',sect:'#3fb8af',etfeq:'#4f8cff',etfbd:'#a78bfa',egfx:'#e0525e',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
+const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',egold:'#e3b341',gov10:'#b79cf5',sect:'#3fb8af',etfeq:'#4f8cff',etfbd:'#a78bfa',egfx:'#e0525e',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
 Object.keys(G).forEach(k=>{G[k].col=GC[k]});
 document.documentElement.style.setProperty('--fs',FS);
 if(!TABS[tab])tab='home';
@@ -378,6 +380,9 @@ function render(){
     widget(card('h',470,tx('Egypt: today’s map of the main shares','مصر: خريطة الأسهم الرئيسية'),'','#5b9bff').id,'stock-heatmap',{dataSource:'EGXEGX30',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',470,tx('US: today’s map of the main shares','أمريكا: خريطة الأسهم'),'','#3f7ae0').id,'stock-heatmap',{dataSource:'SPX500',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',480,tx('US: biggest movers','أمريكا: الأكثر حركة'),'','#7d8cff').id,'hotlists',{exchange:'US',showChart:false});
+  }else if(tab==='fx'){
+    TABS.fx[2].forEach(k=>table(G[k]));
+    widget(card('h',520,tx('Crypto map (size = value, colour = today’s change)','خريطة العملات الرقمية (الحجم = القيمة، اللون = تغير اليوم)'),'',TC[tab]).id,'crypto-coins-heatmap',{dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false});
   }else if(tab==='eg'){
     TABS.eg[2].forEach(k=>table(G[k]));egxCard();
   }else if(tab==='tools'){
