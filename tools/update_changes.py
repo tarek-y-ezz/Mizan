@@ -15,7 +15,8 @@ FX_IDC:USDSAR FX_IDC:USDAED FX_IDC:USDKWD FX_IDC:USDTRY FX_IDC:USDCNY FX_IDC:USD
 OANDA:XAUUSD OANDA:XAGUSD TVC:UKOIL TVC:USOIL OANDA:WHEATUSD OANDA:CORNUSD OANDA:SOYBNUSD OANDA:SUGARUSD'''.split()
 FUT='''NYMEX:CL1! ICEEUR:BRN1! NYMEX:NG1! NYMEX:RB1! NYMEX:HO1! NYMEX:CL1! NYMEX:CL2! NYMEX:CL3! NYMEX:CL6! ICEEUR:BRN1! ICEEUR:BRN2! ICEEUR:BRN3! NYMEX:NG1! NYMEX:NG2! NYMEX:NG3! COMEX:GC1! COMEX:SI1! NYMEX:PL1! NYMEX:PA1! COMEX:HG1! COMEX:ALI1! LME:NI1! LME:ZS1! LME:PB1! CBOT:ZW1! CBOT:ZC1! CBOT:ZS1! CBOT:ZL1! CBOT:ZM1! ICEUS:KC1! ICEUS:SB1! ICEUS:CC1! ICEUS:CT1! CME:LE1! CME:HE1! CME_MINI:ES1! CME_MINI:NQ1! CBOT_MINI:YM1! CME_MINI:RTY1! EUREX:FDAX1! EUREX:FESX1! ICEUS:DX1! CME:6E1! CME:6B1! CME:6J1! CME:6A1! CME:6C1! CME:6S1! CME:BTC1! CME:ETH1!'''.split()
 FUT=[x for x in FUT if x.endswith('1!')]
-SC={k:k for k in DIRECT+FUT}; SC.update(ALT)
+ETF='''AMEX:SPY NASDAQ:QQQ AMEX:DIA AMEX:IWM AMEX:VTI AMEX:SCHD AMEX:EFA AMEX:EEM AMEX:VWO AMEX:FXI AMEX:EWJ AMEX:EWG AMEX:EWU AMEX:EWZ NASDAQ:TLT NASDAQ:IEF NASDAQ:BND AMEX:LQD AMEX:HYG AMEX:GLD AMEX:SLV AMEX:USO AMEX:UNG AMEX:VNQ AMEX:UUP AMEX:BITO NASDAQ:IBIT AMEX:XLK AMEX:XLF AMEX:XLE AMEX:XLV AMEX:XLY AMEX:XLP AMEX:XLI AMEX:XLU AMEX:XLB AMEX:XLRE AMEX:XLC'''.split()
+SC={k:k for k in DIRECT+FUT+ETF}; SC.update(ALT)
 # later contract months are not known as '2!','3!' to the data source, so look up dated contracts and pick the n-th one still trading
 CURVE={('NYMEX','CL'):[2,3,6],('ICEEUR','BRN'):[2,3],('NYMEX','NG'):[2,3]}
 MC='FGHJKMNQUVXZ'
@@ -79,6 +80,19 @@ def egx(out):
         rows.append(r)
     json.dump({'updated':dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),'rows':rows},open(out,'w'),separators=(',',':'))
     print('egx rows',len(rows))
+def cal(out):
+    cols=['name','description','earnings_release_next_date','dividends_yield_current','price_earnings_ttm','sector','market_cap_basic','close']
+    def one(mk,n):
+        body=json.dumps({'filter':[{'left':'type','operation':'equal','right':'stock'}],'columns':cols,'range':[0,n],'sort':{'sortBy':'market_cap_basic','sortOrder':'desc'}}).encode()
+        j=json.loads(get(f'https://scanner.tradingview.com/{mk}/scan',body,{'Content-Type':'application/json'}))
+        rows=[]
+        for it in j['data']:
+            d=it['d']
+            if d[7] is None: continue
+            rows.append([it['s'],d[0],d[1] or d[0],d[2],None if d[3] is None else round(d[3],2),None if d[4] is None else round(d[4],2),d[5],None if d[6] is None else float(f'{d[6]:.6g}'),d[7]])
+        return rows
+    json.dump({'updated':dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),'egx':one('egypt',400),'us':one('america',250)},open(out,'w'),separators=(',',':'))
+    print('cal ok')
 def main(out):
     rows={};miss=[]
     got=scan()
@@ -105,6 +119,8 @@ def main(out):
     json.dump({'updated':dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),'rows':rows,'missing':miss},open(out,'w'),separators=(',',':'))
     print('rows',len(rows),'missing',len(miss))
     for m in miss: print('  -',m)
+    try: cal(out.replace('changes.json','cal.json'))
+    except Exception as e: print('cal failed',repr(e)[:120])
     try: egx(out.replace('changes.json','egx.json'))
     except Exception as e: print('egx failed',repr(e)[:120])
     if len(rows)<60: sys.exit(1)
