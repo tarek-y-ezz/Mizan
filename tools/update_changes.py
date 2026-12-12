@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Builds changes.json for the dashboard: last value and day/week/month/year change per row."""
+import json,sys,csv,io,time,datetime as dt,urllib.request
+from concurrent.futures import ThreadPoolExecutor
+UA={'User-Agent':'EcoFinTabs-updater (+https://github.com/tarek-y-ezz/Mizan)'}
+# dashboard symbol -> symbol the data source knows (same when not listed)
+ALT={'FOREXCOM:SPXUSD':'SP:SPX','FOREXCOM:NSXUSD':'NASDAQ:NDX','FOREXCOM:DJI':'DJ:DJI','CAPITALCOM:RTY':'TVC:RUT','CAPITALCOM:VIX':'TVC:VIX','CAPITALCOM:DXY':'TVC:DXY',
+'FOREXCOM:EU50':'TVC:SX5E','FOREXCOM:GRXEUR':'XETR:DAX','FOREXCOM:UKXGBP':'TVC:UKX','FOREXCOM:FRXEUR':'TVC:CAC40','FOREXCOM:JPXJPY':'TVC:NI225','FOREXCOM:HKXHKD':'TVC:HSI',
+'OANDA:XPTUSD':'TVC:PLATINUM','OANDA:XPDUSD':'TVC:PALLADIUM','CAPITALCOM:COPPER':'COMEX:HG1!','CAPITALCOM:ALUMINUM':'COMEX:ALI1!','CAPITALCOM:NICKEL':'LME:NI1!','CAPITALCOM:LEAD':'LME:PB1!','PEPPERSTONE:ZINC':'LME:ZS1!',
+'CAPITALCOM:NATURALGAS':'NYMEX:NG1!','CAPITALCOM:GASOLINE':'NYMEX:RB1!','CAPITALCOM:HEATINGOIL':'NYMEX:HO1!','CAPITALCOM:COFFEE':'ICEUS:KC1!','CAPITALCOM:COCOA':'ICEUS:CC1!','CAPITALCOM:COTTON':'ICEUS:CT1!','CAPITALCOM:LIVECATTLE':'CME:LE1!',
+'OANDA:USB02YUSD':'CBOT:ZT1!','OANDA:USB05YUSD':'CBOT:ZF1!','OANDA:USB10YUSD':'CBOT:ZN1!','OANDA:USB30YUSD':'CBOT:ZB1!','OANDA:DE10YBEUR':'EUREX:FGBL1!','OANDA:UK10YBGBP':'ICEEUR:G1!'}
+DIRECT='''EGX:EGX30 EGX:EGX70EWI EGX:EGX100EWI AMEX:KSA NASDAQ:UAE NASDAQ:QAT NASDAQ:TUR AMEX:EEM
+FX:EURUSD FX:GBPUSD FX:USDJPY FX:USDCHF FX:AUDUSD FX:USDCAD FX:NZDUSD FX_IDC:USDEGP FX_IDC:EUREGP FX_IDC:GBPEGP
+FX_IDC:USDSAR FX_IDC:USDAED FX_IDC:USDKWD FX_IDC:USDTRY FX_IDC:USDCNY FX_IDC:USDINR FX_IDC:USDZAR FX_IDC:USDBRL FX_IDC:USDMXN BITSTAMP:BTCUSD BITSTAMP:ETHUSD
+OANDA:XAUUSD OANDA:XAGUSD TVC:UKOIL TVC:USOIL OANDA:WHEATUSD OANDA:CORNUSD OANDA:SOYBNUSD OANDA:SUGARUSD'''.split()
+SC={k:k for k in DIRECT}; SC.update(ALT)
+FRED_PCT='PIORECRUSDM PNGASEUUSDM PNGASJPUSDM PCOALAUUSDM PPOILUSDM PSUNOUSDM PRICENPQUSDM WPU0652013A WPU101'.split()
+FRED_PTS='''DGS1MO DGS3MO DGS6MO DGS1 DGS2 DGS3 DGS5 DGS7 DGS10 DGS20 DGS30 DFF SOFR MORTGAGE30US T10Y2Y DFII10 T10YIE BAMLC0A0CM BAMLH0A0HYM2
+IRLTLT01DEM156N IRLTLT01FRM156N IRLTLT01ITM156N IRLTLT01GBM156N IRLTLT01JPM156N IRLTLT01CAM156N IRLTLT01AUM156N'''.split()
+def get(url,data=None,hdr=None,tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url,data,{**UA,**(hdr or {})}),timeout=45) as r: return r.read().decode('utf-8','replace')
+        except Exception as e: err=e; time.sleep(2*(i+1))
+    raise err
+def scan():
+    syms=sorted(set(SC.values()))
+    body=json.dumps({'symbols':{'tickers':syms},'columns':['close','change','change_abs','Perf.W','Perf.1M','Perf.Y']}).encode()
+    j=json.loads(get('https://scanner.tradingview.com/global/scan',body,{'Content-Type':'application/json'}))
+    got={}
+    for it in j['data']:
+        c,d1,a1,w,m,y=it['d']
+        if c is None: continue
+        pc=[d1,w,m,y]
+        ch=[a1 if i==0 else (None if p is None else c-c/(1+p/100)) for i,p in enumerate(pc)]
+        got[it['s']]={'p':c,'c':ch,'q':pc}
+    return got
+def back(d,days=0,months=0):
+    y,m=d.year,d.month-months
+    while m<1: m+=12;y-=1
+    return dt.date(y,m,min(d.day,28))-dt.timedelta(days=days)
+def ref(bars,target,tol=6):
+    c=[b for b in bars if b[0]<=target]
+    if not c: return None
+    b=c[-1]
+    return b[1] if (target-b[0]).days<=tol and b[0]<bars[-1][0] else None
+def fred(sid,kind):
+    t=get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={(dt.date.today()-dt.timedelta(days=800)).isoformat()}')
+    bars=[]
+    for row in list(csv.reader(io.StringIO(t)))[1:]:
+        try: bars.append((dt.date.fromisoformat(row[0]),float(row[1])))
+        except Exception: pass
+    if len(bars)<2: raise ValueError('few observations')
+    px=bars[-1][1];ld=bars[-1][0]
+    r1=bars[-2][1] if (ld-bars[-2][0]).days<=5 else None
+    refs=[r1,ref(bars,back(ld,days=7)),ref(bars,back(ld,months=1)),ref(bars,back(ld,months=12))]
+    return {'p':px,'d':ld.isoformat(),'k':kind,'c':[None if r is None else px-r for r in refs],
+            'q':[None if (r is None or r==0 or kind=='pts') else (px-r)/abs(r)*100 for r in refs]}
+def main(out):
+    rows={};miss=[]
+    got=scan()
+    for tv,s in SC.items():
+        if s in got: rows[tv]=dict(got[s],k='pct')
+        else: miss.append(tv)
+    jobs=[(f'FRED:{s}',s,'pct') for s in FRED_PCT]+[(f'FRED:{s}',s,'pts') for s in FRED_PTS]
+    def run(j):
+        try: return j[0],fred(j[1],j[2]),None
+        except Exception as e: return j[0],None,repr(e)[:80]
+    with ThreadPoolExecutor(5) as ex:
+        for tv,r,e in ex.map(run,jobs):
+            if r: rows[tv]=r
+            else: miss.append(tv+' '+e)
+    def rnd(v): return None if v is None else float(f'{v:.6g}')
+    for r in rows.values():
+        r['p']=rnd(r['p']);r['c']=[rnd(v) for v in r['c']];r['q']=[None if v is None else round(v,3) for v in r['q']]
+    json.dump({'updated':dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),'rows':rows,'missing':miss},open(out,'w'),separators=(',',':'))
+    print('rows',len(rows),'missing',len(miss))
+    for m in miss: print('  -',m)
+    if len(rows)<60: sys.exit(1)
+if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else 'changes.json')
