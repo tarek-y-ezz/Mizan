@@ -14,7 +14,17 @@ FX:EURUSD FX:GBPUSD FX:USDJPY FX:USDCHF FX:AUDUSD FX:USDCAD FX:NZDUSD FX_IDC:USD
 FX_IDC:USDSAR FX_IDC:USDAED FX_IDC:USDKWD FX_IDC:USDTRY FX_IDC:USDCNY FX_IDC:USDINR FX_IDC:USDZAR FX_IDC:USDBRL FX_IDC:USDMXN BITSTAMP:BTCUSD BITSTAMP:ETHUSD
 OANDA:XAUUSD OANDA:XAGUSD TVC:UKOIL TVC:USOIL OANDA:WHEATUSD OANDA:CORNUSD OANDA:SOYBNUSD OANDA:SUGARUSD'''.split()
 FUT='''NYMEX:CL1! ICEEUR:BRN1! NYMEX:NG1! NYMEX:RB1! NYMEX:HO1! NYMEX:CL1! NYMEX:CL2! NYMEX:CL3! NYMEX:CL6! ICEEUR:BRN1! ICEEUR:BRN2! ICEEUR:BRN3! NYMEX:NG1! NYMEX:NG2! NYMEX:NG3! COMEX:GC1! COMEX:SI1! NYMEX:PL1! NYMEX:PA1! COMEX:HG1! COMEX:ALI1! LME:NI1! LME:ZS1! LME:PB1! CBOT:ZW1! CBOT:ZC1! CBOT:ZS1! CBOT:ZL1! CBOT:ZM1! ICEUS:KC1! ICEUS:SB1! ICEUS:CC1! ICEUS:CT1! CME:LE1! CME:HE1! CME_MINI:ES1! CME_MINI:NQ1! CBOT_MINI:YM1! CME_MINI:RTY1! EUREX:FDAX1! EUREX:FESX1! ICEUS:DX1! CME:6E1! CME:6B1! CME:6J1! CME:6A1! CME:6C1! CME:6S1! CME:BTC1! CME:ETH1!'''.split()
+FUT=[x for x in FUT if x.endswith('1!')]
 SC={k:k for k in DIRECT+FUT}; SC.update(ALT)
+# later contract months are not known as '2!','3!' to the data source, so look up dated contracts and pick the n-th one still trading
+CURVE={('NYMEX','CL'):[2,3,6],('ICEEUR','BRN'):[2,3],('NYMEX','NG'):[2,3]}
+MC='FGHJKMNQUVXZ'
+def cands():
+    d=dt.date.today();out=[]
+    for ex,root in CURVE:
+        for i in range(0,16):
+            m=d.month-1+i;y=d.year+m//12;out.append(f'{ex}:{root}{MC[m%12]}{y}')
+    return out
 FRED_PCT='PIORECRUSDM PNGASEUUSDM PNGASJPUSDM PCOALAUUSDM PPOILUSDM PSUNOUSDM PRICENPQUSDM WPU0652013A WPU101'.split()
 FRED_PTS='''DGS1MO DGS3MO DGS6MO DGS1 DGS2 DGS3 DGS5 DGS7 DGS10 DGS20 DGS30 DFF SOFR MORTGAGE30US T10Y2Y DFII10 T10YIE BAMLC0A0CM BAMLH0A0HYM2
 IRLTLT01DEM156N IRLTLT01FRM156N IRLTLT01ITM156N IRLTLT01GBM156N IRLTLT01JPM156N IRLTLT01CAM156N IRLTLT01AUM156N'''.split()
@@ -25,16 +35,16 @@ def get(url,data=None,hdr=None,tries=3):
         except Exception as e: err=e; time.sleep(2*(i+1))
     raise err
 def scan():
-    syms=sorted(set(SC.values()))
-    body=json.dumps({'symbols':{'tickers':syms},'columns':['close','change','change_abs','Perf.W','Perf.1M','Perf.Y']}).encode()
+    syms=sorted(set(SC.values())|set(cands()))
+    body=json.dumps({'symbols':{'tickers':syms},'columns':['close','change','change_abs','Perf.W','Perf.1M','Perf.Y','expiration']}).encode()
     j=json.loads(get('https://scanner.tradingview.com/global/scan',body,{'Content-Type':'application/json'}))
     got={}
     for it in j['data']:
-        c,d1,a1,w,m,y=it['d']
+        c,d1,a1,w,m,y,ex=it['d']
         if c is None: continue
         pc=[d1,w,m,y]
         ch=[a1 if i==0 else (None if p is None else c-c/(1+p/100)) for i,p in enumerate(pc)]
-        got[it['s']]={'p':c,'c':ch,'q':pc}
+        got[it['s']]={'p':c,'c':ch,'q':pc,'x':ex}
     return got
 def back(d,days=0,months=0):
     y,m=d.year,d.month-months
@@ -61,8 +71,14 @@ def main(out):
     rows={};miss=[]
     got=scan()
     for tv,s in SC.items():
-        if s in got: rows[tv]=dict(got[s],k='pct')
+        if s in got: rows[tv]=dict({a:b for a,b in got[s].items() if a!='x'},k='pct')
         else: miss.append(tv)
+    today=int(dt.date.today().strftime('%Y%m%d'))
+    for (ex,root),ns in CURVE.items():
+        live=sorted((v['x'],s) for s,v in got.items() if s.startswith(f'{ex}:{root}') and v.get('x') and v['x']>=today and s[len(ex)+1+len(root):][:1] in list(MC))
+        for n in ns:
+            if len(live)>=n: rows[f'{ex}:{root}{n}!']=dict({a:b for a,b in got[live[n-1][1]].items() if a!='x'},k='pct')
+            else: miss.append(f'{ex}:{root}{n}!')
     jobs=[(f'FRED:{s}',s,'pct') for s in FRED_PCT]+[(f'FRED:{s}',s,'pts') for s in FRED_PTS]
     def run(j):
         try: return j[0],fred(j[1],j[2]),None
