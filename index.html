@@ -105,7 +105,7 @@ const G={
  fcu:['Currency & crypto futures','عقود العملات والعملات الرقمية الآجلة',[['ICEUS:DX1!','Dollar index future','عقد مؤشر الدولار'],['CME:6E1!','Euro future','عقد اليورو'],['CME:6B1!','Pound sterling future','عقد الجنيه الإسترليني'],['CME:6J1!','Yen future','عقد الين'],['CME:6A1!','Australian dollar future','عقد الدولار الأسترالي'],['CME:6C1!','Canadian dollar future','عقد الدولار الكندي'],['CME:6S1!','Swiss franc future','عقد الفرنك السويسري'],['CME:BTC1!','Bitcoin future','عقد بيتكوين'],['CME:ETH1!','Ether future','عقد إيثريوم']]]
 ,
  egold:['Gold in Egyptian pounds (calculated)','الذهب بالجنيه المصري (محسوب)',[['CALC:XAU24','Gold 24k, per gram','ذهب عيار ٢٤ للجرام','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035'],['CALC:XAU21','Gold 21k, per gram','ذهب عيار ٢١ للجرام','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035*0.875'],['CALC:XAU18','Gold 18k, per gram','ذهب عيار ١٨ للجرام','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035*0.75'],['CALC:XAUGP','Gold pound (8 g of 21k)','الجنيه الذهب (٨ جرام عيار ٢١)','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035*0.875*8'],['CALC:XAUOZ','Gold ounce','أونصة الذهب','OANDA:XAUUSD*FX_IDC:USDEGP']]],
- egfx:['Egyptian pound: what one unit costs','الجنيه المصري: سعر الوحدة بالجنيه',[['FX_IDC:USDEGP','US dollar','الدولار الأمريكي'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','British pound','الجنيه الإسترليني'],['FX_IDC:SAREGP','Saudi riyal','الريال السعودي'],['FX_IDC:AEDEGP','UAE dirham','الدرهم الإماراتي'],['FX_IDC:KWDEGP','Kuwaiti dinar','الدينار الكويتي']]]
+ egfx:['Egyptian pound: what one unit costs','الجنيه المصري: سعر الوحدة بالجنيه',[['FX_IDC:USDEGP','US dollar','الدولار الأمريكي'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','British pound','الجنيه الإسترليني'],['CALC:SAREGP','Saudi riyal','الريال السعودي','FX_IDC:USDEGP/FX_IDC:USDSAR'],['CALC:AEDEGP','UAE dirham','الدرهم الإماراتي','FX_IDC:USDEGP/FX_IDC:USDAED'],['CALC:KWDEGP','Kuwaiti dinar','الدينار الكويتي','FX_IDC:USDEGP/FX_IDC:USDKWD']]]
 };
 
 const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
@@ -201,6 +201,9 @@ function derive(d){
   [['CALC:XAU24',1/31.1035],['CALC:XAU21',.875/31.1035],['CALC:XAU18',.75/31.1035],['CALC:XAUGP',7/31.1035],['CALC:XAUOZ',1]].forEach(([k,m])=>{
     const p=g.p*f.p*m,q=[0,1,2,3].map(i=>g.q[i]==null||f.q[i]==null?null:((1+g.q[i]/100)*(1+f.q[i]/100)-1)*100);
     d.rows[k]={p,q,c:q.map(v=>v==null?null:p-p/(1+v/100)),k:'pct'}});
+  [['SAR','USDSAR'],['AED','USDAED'],['KWD','USDKWD']].forEach(([n,u])=>{const o=d.rows['FX_IDC:'+u];if(!o)return;
+    const p=f.p/o.p,q=[0,1,2,3].map(i=>f.q[i]==null||o.q[i]==null?null:((1+f.q[i]/100)/(1+o.q[i]/100)-1)*100);
+    d.rows['CALC:'+n+'EGP']={p,q,c:q.map(v=>v==null?null:p-p/(1+v/100)),k:'pct'}});
 }
 function loadCh(){fetch(CHURL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.rows&&(!CH||d.updated>=CH.updated)){derive(d);CH=d;paint()}}).catch(()=>{})}
 function chartCard(keys){
