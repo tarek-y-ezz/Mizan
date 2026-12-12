@@ -335,7 +335,7 @@ function calCards(){
     d.querySelector('b').textContent=title;
     const seg=d.querySelector('.seg');[['egx',tx('Egypt','مصر')],['us',tx('USA (largest companies)','أمريكا (أكبر الشركات)')]].forEach(m=>{const b=document.createElement('button');b.className='mbtn';b.textContent=m[1];b.dataset.m=m[0];b.onclick=()=>{CS.m=m[0];redraw()};seg.appendChild(b)});
     $('page').appendChild(d);return d};
-  const A=mk(tx('Company results coming up (next 30 days)','نتائج الشركات القادمة (٣٠ يوماً)')),B=mk(tx('Highest dividend yields','أعلى عائد توزيعات'));
+  const A=mk(tx('Company results coming up (nearest dates first)','نتائج الشركات القادمة (الأقرب أولاً)')),B=mk(tx('Highest dividend yields','أعلى عائد توزيعات'));
   const th=(d,cols)=>{const tr=d.querySelector('thead tr');tr.innerHTML='';cols.forEach(c=>{const t=document.createElement('th');t.textContent=c;tr.appendChild(t)})};
   th(A,['',tx('Date','التاريخ'),tx('P/E','مكرر الربح'),tx('Yield','العائد')]);th(B,['',tx('Yield','العائد'),tx('P/E','مكرر الربح'),tx('Price','السعر')]);
   A.querySelector('.note').textContent=tx('Dates are the data provider’s estimates. P/E = price ÷ yearly profit per share (lower can mean cheaper). Yield = yearly dividends ÷ price.','التواريخ تقديرية من مزود البيانات. مكرر الربح = السعر ÷ ربح السهم السنوي (الأقل قد يعني أرخص). العائد = التوزيعات السنوية ÷ السعر.');
@@ -346,9 +346,9 @@ function calCards(){
     const ta=A.querySelector('tbody'),tb=B.querySelector('tbody');ta.innerHTML='';tb.innerHTML='';
     if(!CAL){ta.innerHTML=tb.innerHTML='<tr><td colspan="4" style="padding:1em">'+tx('loading…','جار التحميل…')+'</td></tr>';return}
     const now=Date.now()/1000,L=CAL[CS.m];
-    const up=L.filter(x=>x[3]&&x[3]>=now-86400&&x[3]<=now+30*86400).sort((a,b)=>a[3]-b[3]).slice(0,40);
+    const up=L.filter(x=>x[3]&&x[3]>=now-86400).sort((a,b)=>a[3]-b[3]).slice(0,40);
     up.forEach(x=>ta.appendChild(row(x,[fD(x[3]),x[5]==null?'—':x[5].toFixed(1),x[4]==null?'—':x[4].toFixed(1)+'%'])));
-    if(!up.length)ta.innerHTML='<tr><td colspan="4" style="padding:1em">'+tx('No dates in the next 30 days.','لا مواعيد خلال ٣٠ يوماً.')+'</td></tr>';
+    if(!up.length)ta.innerHTML='<tr><td colspan="4" style="padding:1em">'+tx('No dates available.','لا توجد مواعيد.')+'</td></tr>';
     L.filter(x=>x[4]!=null&&x[4]>0&&x[4]<25).sort((a,b)=>b[4]-a[4]).slice(0,25).forEach(x=>tb.appendChild(row(x,[x[4].toFixed(2)+'%',x[5]==null?'—':x[5].toFixed(1),big(x[8],x[8])])));
     const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CAL.updated));
     [A,B].forEach(d=>d.querySelector('.upd').textContent=tx('data ','البيانات ')+t);
