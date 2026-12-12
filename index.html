@@ -97,6 +97,12 @@ const G={
  rates:['Official & borrowing rates','أسعار الفائدة',[['FRED:DFF','US Fed rate','فائدة أمريكا'],['FRED:SOFR','US overnight','ليلة واحدة'],['FRED:MORTGAGE30US','US home loan','قرض عقاري']]],
  spread:['Gaps & expectations','الفروق والتوقعات',[['FRED:T10Y2Y','10y minus 2y','١٠ ناقص ٢'],['FRED:DFII10','10y after inflation','بعد التضخم'],['FRED:T10YIE','Expected inflation','تضخم متوقع'],['FRED:BAMLC0A0CM','Safe company gap','فرق الشركات القوية'],['FRED:BAMLH0A0HYM2','Risky company gap','فرق الشركات الأضعف']]],
  bondfut:['Bond contract prices (live)','أسعار عقود السندات (لحظي)',[['OANDA:USB02YUSD','US 2-year','أمريكا سنتان'],['OANDA:USB05YUSD','US 5-year','أمريكا ٥'],['OANDA:USB10YUSD','US 10-year','أمريكا ١٠'],['OANDA:USB30YUSD','US 30-year','أمريكا ٣٠'],['OANDA:DE10YBEUR','German 10-year','ألمانيا ١٠'],['OANDA:UK10YBGBP','British 10-year','بريطانيا ١٠']]]
+, fen:['Energy futures (front month)','عقود الطاقة الآجلة (الشهر الأقرب)',[['NYMEX:CL1!','WTI crude oil','خام غرب تكساس'],['ICEEUR:BRN1!','Brent crude oil','خام برنت'],['NYMEX:NG1!','Natural gas (US)','الغاز الطبيعي'],['NYMEX:RB1!','Gasoline','البنزين'],['NYMEX:HO1!','Heating oil / diesel','زيت التدفئة والديزل']]],
+ fcv:['Oil & gas: contract months side by side','النفط والغاز: أشهر العقود جنباً إلى جنب',[['NYMEX:CL1!','WTI oil: 1st month','خام تكساس: الشهر ١'],['NYMEX:CL2!','WTI oil: 2nd month','خام تكساس: الشهر ٢'],['NYMEX:CL3!','WTI oil: 3rd month','خام تكساس: الشهر ٣'],['NYMEX:CL6!','WTI oil: 6th month','خام تكساس: الشهر ٦'],['ICEEUR:BRN1!','Brent: 1st month','برنت: الشهر ١'],['ICEEUR:BRN2!','Brent: 2nd month','برنت: الشهر ٢'],['ICEEUR:BRN3!','Brent: 3rd month','برنت: الشهر ٣'],['NYMEX:NG1!','Gas: 1st month','الغاز: الشهر ١'],['NYMEX:NG2!','Gas: 2nd month','الغاز: الشهر ٢'],['NYMEX:NG3!','Gas: 3rd month','الغاز: الشهر ٣']]],
+ fmt:['Metal futures (front month)','عقود المعادن الآجلة (الشهر الأقرب)',[['COMEX:GC1!','Gold','الذهب'],['COMEX:SI1!','Silver','الفضة'],['NYMEX:PL1!','Platinum','البلاتين'],['NYMEX:PA1!','Palladium','البلاديوم'],['COMEX:HG1!','Copper','النحاس'],['COMEX:ALI1!','Aluminium','الألومنيوم'],['LME:NI1!','Nickel','النيكل'],['LME:ZS1!','Zinc','الزنك'],['LME:PB1!','Lead','الرصاص']]],
+ fag:['Farm & food futures (front month)','عقود الغذاء والمزارع الآجلة (الشهر الأقرب)',[['CBOT:ZW1!','Wheat','القمح'],['CBOT:ZC1!','Corn','الذرة'],['CBOT:ZS1!','Soybeans','فول الصويا'],['CBOT:ZL1!','Soybean oil','زيت الصويا'],['CBOT:ZM1!','Soybean meal','كسب الصويا'],['ICEUS:KC1!','Coffee','البن'],['ICEUS:SB1!','Sugar','السكر'],['ICEUS:CC1!','Cocoa','الكاكاو'],['ICEUS:CT1!','Cotton','القطن'],['CME:LE1!','Live cattle','الماشية الحية'],['CME:HE1!','Lean hogs','الخنازير']]],
+ fix:['Stock-index futures','عقود مؤشرات الأسهم الآجلة',[['CME_MINI:ES1!','S&P 500 future','عقد إس آند بي ٥٠٠'],['CME_MINI:NQ1!','Nasdaq 100 future','عقد ناسداك ١٠٠'],['CBOT_MINI:YM1!','Dow future','عقد داو جونز'],['CME_MINI:RTY1!','Russell 2000 future','عقد راسل ٢٠٠٠'],['EUREX:FDAX1!','DAX future','عقد داكس'],['EUREX:FESX1!','Euro Stoxx 50 future','عقد يورو ستوكس ٥٠']]],
+ fcu:['Currency & crypto futures','عقود العملات والعملات الرقمية الآجلة',[['ICEUS:DX1!','Dollar index future','عقد مؤشر الدولار'],['CME:6E1!','Euro future','عقد اليورو'],['CME:6B1!','Pound sterling future','عقد الجنيه الإسترليني'],['CME:6J1!','Yen future','عقد الين'],['CME:6A1!','Australian dollar future','عقد الدولار الأسترالي'],['CME:6C1!','Canadian dollar future','عقد الدولار الكندي'],['CME:6S1!','Swiss franc future','عقد الفرنك السويسري'],['CME:BTC1!','Bitcoin future','عقد بيتكوين'],['CME:ETH1!','Ether future','عقد إيثريوم']]]
 };
 
 const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
@@ -111,6 +117,7 @@ const TABS={
  stocks:['Stocks','الأسهم',['us','eu','me']],
  fx:['Currencies','العملات',['major','egp','emfx','crypto']],
  goods:['Commodities','السلع',['metal','energy','agri','monthly','ship']],
+ fut:['Futures','العقود الآجلة',['fen','fcv','fmt','fag','fix','fcu']],
  rates:['Yields','العوائد',['curve','world10','rates','spread','bondfut']],
  news:['News & dates','الأخبار والمواعيد'],
  src:['My sources','مصادري']
@@ -119,6 +126,7 @@ const NOTE={
  home:['Egypt’s index is 15 minutes late. The US yield is the latest published day, not live.','المؤشر المصري متأخر ١٥ دقيقة. العائد الأمريكي آخر يوم منشور وليس لحظياً.'],
  stocks:['World index prices are broker quotes, not official exchange prices. A “fund” is a US-listed fund holding that country’s shares, in dollars.','أسعار المؤشرات العالمية من وسطاء وليست أسعار البورصة الرسمية. «صندوق» يعني صندوقاً أمريكياً يملك أسهم تلك الدولة بالدولار.'],
  fx:['Egyptian pound rows show pounds for one unit of the other currency.','صفوف الجنيه تعرض عدد الجنيهات مقابل وحدة واحدة.'],
+ fut:['A future is a contract to buy or sell later at a price fixed today. “Front month” is the nearest contract; later months show what the market expects. Prices are in each contract’s own currency, and may be 10–15 minutes late.','العقد الآجل اتفاق على الشراء أو البيع لاحقاً بسعر يُحدد اليوم. «الشهر الأقرب» هو أقرب عقد، والأشهر التالية تُظهر توقعات السوق. الأسعار بعملة كل عقد وقد تتأخر ١٠–١٥ دقيقة.'],
  goods:['Prices are in US dollars from brokers. Monthly rows and shipping cost are not live.','الأسعار بالدولار من وسطاء. الصفوف الشهرية وتكلفة الشحن ليست لحظية.'],
  rates:['A yield is the yearly return in percent. Its changes are in percentage points.','العائد هو الربح السنوي بالنسبة المئوية. التغير فيه بالنقاط المئوية.'],
  news:['Headlines and release times only.','عناوين الأخبار ومواعيد البيانات فقط.'],
@@ -128,9 +136,9 @@ let ar=store.get('ar',true), tab=store.get('tab','home');
 const SIZES=[0.85,1,1.15,1.3,1.5];let fsI=store.get('fsI',1);if(!(fsI>=0&&fsI<SIZES.length))fsI=1;let FS=SIZES[fsI];
 let PER=store.get('per','1D');
 const PERS=[['1D','Day','يوم'],['1M','Month','شهر'],['3M','3 months','٣ أشهر'],['12M','Year','سنة']];
-const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
-const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',rates:'🏦',news:'📰',src:'🔗'};
-const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
+const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
+const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
+const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
 Object.keys(G).forEach(k=>{G[k].col=GC[k]});
 document.documentElement.style.setProperty('--fs',FS);
 if(!TABS[tab])tab='home';
@@ -240,7 +248,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
   document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
   $('sub').style.display='none';
-  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','stocks','fx','goods','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
+  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','stocks','fx','goods','fut','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
   if(tab==='home'){
     table(['Key numbers','أهم الأرقام',[['EGX:EGX30','EGX 30','EGX 30'],['FX_IDC:USDEGP','Dollar in pounds','الدولار بالجنيه'],['OANDA:XAUUSD','Gold','الذهب'],['TVC:UKOIL','Brent oil','خام برنت'],['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FRED:DGS10','US 10-year yield','عائد أمريكا ١٠ سنوات'],['CAPITALCOM:VIX','Fear index (VIX)','مؤشر الخوف'],['CAPITALCOM:COPPER','Copper','النحاس']]],'#e3b341');
     HOME.forEach(g=>table(g));
