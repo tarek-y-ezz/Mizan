@@ -53,6 +53,21 @@ select{font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l
 .go{display:block;text-decoration:none;color:var(--t);background:color-mix(in srgb,var(--th) 10%,var(--c));border:1px solid color-mix(in srgb,var(--th) 40%,var(--l));border-inline-start:4px solid var(--th);border-radius:10px;padding:.9em .9em}
 .go b{display:block;font-size:1.05em}.go small{color:var(--m)}
 .sec{color:var(--a);padding:6px 4px 0;font-size:.95em}
+.tw{overflow-x:auto}
+table.px{width:100%;border-collapse:collapse;font-size:.88em}
+table.px th,table.px td{padding:.45em .28em;text-align:center;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--th) 18%,var(--l));font-weight:400;vertical-align:middle}
+table.px thead th{font-size:.8em;color:var(--m);padding:.55em .4em}
+table.px th:first-child{text-align:start;position:sticky;inset-inline-start:0;white-space:normal;min-width:5em;max-width:6.8em;line-height:1.25;z-index:1;background:color-mix(in srgb,var(--th) 9%,#10161d)}
+table.px tbody tr:nth-child(even) th:first-child{background:color-mix(in srgb,var(--th) 17%,#141c25)}
+table.px td.p{font-weight:600}
+table.px td b{display:block;font-weight:600;direction:ltr}
+table.px td i{display:block;font-style:normal;font-size:.82em;direction:ltr}
+table.px td.up{color:var(--up)}table.px td.dn{color:var(--dn)}
+.na{color:var(--m)}
+.chs{border-top:1px solid color-mix(in srgb,var(--th) 30%,var(--l));padding:.6em .6em .8em}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 .2em .6em;color:var(--m);font-size:.9em}
+.chh select{max-width:70%;min-width:9em;font-size:1em}
+.chw{height:380px;flex:none}
 .srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:8px}
 </style>
 </head>
@@ -105,7 +120,7 @@ const NOTE={
  stocks:['World index prices are broker quotes, not official exchange prices. A “fund” is a US-listed fund holding that country’s shares, in dollars.','أسعار المؤشرات العالمية من وسطاء وليست أسعار البورصة الرسمية. «صندوق» يعني صندوقاً أمريكياً يملك أسهم تلك الدولة بالدولار.'],
  fx:['Egyptian pound rows show pounds for one unit of the other currency.','صفوف الجنيه تعرض عدد الجنيهات مقابل وحدة واحدة.'],
  goods:['Prices are in US dollars from brokers. Monthly rows and shipping cost are not live.','الأسعار بالدولار من وسطاء. الصفوف الشهرية وتكلفة الشحن ليست لحظية.'],
- rates:['A yield is the yearly return in percent. Read “Change” in percentage points and ignore “Chg%”.','العائد هو الربح السنوي بالنسبة المئوية. اقرأ عمود التغير وتجاهل التغير٪.'],
+ rates:['A yield is the yearly return in percent. Its changes are in percentage points.','العائد هو الربح السنوي بالنسبة المئوية. التغير فيه بالنقاط المئوية.'],
  news:['Headlines and release times only.','عناوين الأخبار ومواعيد البيانات فقط.'],
  src:['These open the original sites. Their content belongs to them and is not copied here.','تفتح المواقع الأصلية. محتواها ملك لأصحابها ولا يُنسخ هنا.']
 };
@@ -137,10 +152,38 @@ function card(cls,height,title,sub,col){
   if(title){d.querySelector('b').textContent=title;d.querySelector('span').textContent=sub||''}
   const w=d.querySelector('.w');w.id='w'+(++n);$('page').appendChild(d);return {el:d,id:w.id};
 }
+const IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){IO.unobserve(e.target);e.target._go&&e.target._go()}}),{rootMargin:'900px'});
+const PL=[['Day','يوم'],['Week','أسبوع'],['Month','شهر'],['Year','سنة']];
+const big=(a,ref)=>{const r=Math.abs(ref==null?a:ref),d=r>=100?2:r>=10?3:r>=1?4:5;return a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const fP=v=>v==null?'—':(v<0?'−':'')+big(Math.abs(v));
+const fC=(v,p)=>(v<0?'−':'+')+big(Math.abs(v),p);
+const fQ=v=>v==null?'':(v<0?'−':'+')+Math.abs(v).toFixed(2)+'%';
 const table=(g,col)=>{
-  const c=card('t',325+g[2].length*61,L(g),'',col||g.col);
-  widget(c.id,'market-overview',{showChart:true,showSymbolLogo:false,showFloatingTooltip:false,dateRange:PER,tabs:[{title:L(g),symbols:g[2].map(r=>({s:r[0],d:r[ar?2:1]}))}]});
+  const d=document.createElement('div');d.className='c sec';d.style.setProperty('--th',col||g.col||'#888');
+  d.innerHTML='<h2><b></b><span class="upd"></span></h2><div class="tw"><table class="px"><thead><tr><th></th><th>'+tx('Last','آخر سعر')+'</th>'+PL.map(p=>'<th>'+(ar?p[1]:p[0])+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class="chs"><div class="chh"><span>'+tx('Chart','الرسم البياني')+'</span><select aria-label="'+tx('Chart symbol','اختر الرمز')+'"></select></div><div class="w chw"></div></div>';
+  d.querySelector('h2 b').textContent=L(g);
+  const tb=d.querySelector('tbody'),sel=d.querySelector('select');
+  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);sel.appendChild(new Option(r[ar?2:1],r[0]))});
+  $('page').appendChild(d);
+  const host=d.querySelector('.chw');host.id='w'+(++n);
+  const draw=()=>{const s=sel.value,slow=/^(FRED|INDEX):/.test(s);widget(host.id,'advanced-chart',{autosize:true,symbol:s,interval:slow?'D':'60',timezone:'Africa/Cairo',theme:'dark',style:slow?'2':'1',hide_side_toolbar:true,allow_symbol_change:false,calendar:false})};
+  d._go=draw;sel.onchange=draw;IO.observe(d);
 };
+const CHURL='https://raw.githubusercontent.com/tarek-y-ezz/Mizan/data/changes.json';
+let CH=null;
+function paint(){
+  document.querySelectorAll('.px tr[data-s]').forEach(tr=>{
+    const r=CH&&CH.rows[tr.dataset.s],td=tr.children;
+    if(!r){for(let i=1;i<6;i++)td[i].innerHTML='<span class="na">—</span>';return}
+    td[1].textContent=fP(r.p);
+    for(let i=0;i<4;i++){const c=r.c[i],q=r.q[i],e=td[i+2];
+      e.className=c==null?'':c>0?'up':c<0?'dn':'';
+      e.innerHTML=c==null?'<span class="na">—</span>':'<b>'+fC(c,r.p)+'</b><i>'+(r.k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>'}
+  });
+  const t=CH?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CH.updated)):'';
+  document.querySelectorAll('.sec .upd').forEach(e=>e.textContent=CH?tx('data ','البيانات ')+t:tx('loading…','جار التحميل…'));
+}
+function loadCh(){fetch(CHURL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.rows&&(!CH||d.updated>=CH.updated)){CH=d;paint()}}).catch(()=>{})}
 function chartCard(keys){
   const c=card('',430,tx('Chart','الرسم البياني'),'',TC[tab]);
   const sel=document.createElement('select');sel.setAttribute('aria-label',tx('Chart symbol','اختر الرمز'));
@@ -196,8 +239,8 @@ const SOURCES=[
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
   document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
-  $('sub').style.display=(tab==='src'||tab==='news')?'none':'flex';
-  $('page').innerHTML='';$('note').textContent=L(NOTE[tab]);
+  $('sub').style.display='none';
+  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','stocks','fx','goods','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
   if(tab==='home'){
     table(['Key numbers','أهم الأرقام',[['EGX:EGX30','EGX 30','EGX 30'],['FX_IDC:USDEGP','Dollar in pounds','الدولار بالجنيه'],['OANDA:XAUUSD','Gold','الذهب'],['TVC:UKOIL','Brent oil','خام برنت'],['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FRED:DGS10','US 10-year yield','عائد أمريكا ١٠ سنوات'],['CAPITALCOM:VIX','Fear index (VIX)','مؤشر الخوف'],['CAPITALCOM:COPPER','Copper','النحاس']]],'#e3b341');
     HOME.forEach(g=>table(g));
@@ -207,7 +250,6 @@ function render(){
     widget(card('h',470,tx('Egypt: today’s map of the main shares','مصر: خريطة الأسهم الرئيسية'),'','#5b9bff').id,'stock-heatmap',{dataSource:'EGXEGX30',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',470,tx('US: today’s map of the main shares','أمريكا: خريطة الأسهم'),'','#3f7ae0').id,'stock-heatmap',{dataSource:'SPX500',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',480,tx('US: biggest movers','أمريكا: الأكثر حركة'),'','#7d8cff').id,'hotlists',{exchange:'US',showChart:false});
-    chartCard(TABS.stocks[2]);
   }else if(tab==='news'){
     widget(card('h',620,tx('Market headlines','أخبار الأسواق'),'','#2cc5c5').id,'timeline',{feedMode:'all_symbols',displayMode:'regular'});
     widget(card('h',620,tx('Economic calendar','الأجندة الاقتصادية'),'','#3aa8c9').id,'events',{importanceFilter:'0,1',countryFilter:'us,eu,gb,jp,cn,sa,ae,eg'});
@@ -221,8 +263,8 @@ function render(){
       const gr=document.createElement('div');gr.className='srcgrid';gr.style.setProperty('--th',['#e3b341','#4f8cff','#2fbf71','#a78bfa','#f08a3c'][SOURCES.indexOf(g)%5]);$('page').appendChild(gr);
       g[1].forEach(x=>{const a=document.createElement('a');a.className='go';a.href=x[1];a.target='_blank';a.rel='noopener';a.innerHTML='<b></b><small></small>';a.querySelector('b').textContent=x[0];a.querySelector('small').textContent=L(x[2]);gr.appendChild(a)});
     });
-  }else{TABS[tab][2].forEach(k=>table(G[k]));chartCard(TABS[tab][2])}
-  dataCards();
+  }else{TABS[tab][2].forEach(k=>table(G[k]))}
+  dataCards();paint();
 }
 function tape(){widget('tape','ticker-tape',{displayMode:'compact',symbols:[['EGX:EGX30','EGX30'],['FX_IDC:USDEGP','USD/EGP'],['FOREXCOM:SPXUSD','S&P 500'],['OANDA:XAUUSD','Gold'],['TVC:UKOIL','Brent'],['FX:EURUSD','EUR/USD'],['BITSTAMP:BTCUSD','Bitcoin']].map(a=>({proName:a[0],title:a[1]}))})}
 /* ---------- market clocks (holidays are not tracked) ---------- */
@@ -259,8 +301,8 @@ function setSize(d){const n=Math.max(0,Math.min(SIZES.length-1,fsI+d));if(n===fs
 $('fsm').onclick=()=>setSize(-1);$('fsp').onclick=()=>setSize(1);
 let lastW=innerWidth,again;
 addEventListener('resize',()=>{clearTimeout(again);again=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>80){lastW=innerWidth;tape();render()}},400)});
-addEventListener('load',()=>{language();loadData()});setInterval(clocks,15000);setInterval(loadData,3600000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});
+addEventListener('load',()=>{language();loadData()});setInterval(clocks,15000);setInterval(loadData,3600000);loadCh();setInterval(loadCh,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadData();loadCh()}});
 </script>
 </body>
 </html>
