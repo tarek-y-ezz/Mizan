@@ -188,14 +188,16 @@ const big=(a,ref)=>{const r=Math.abs(ref==null?a:ref),d=r>=100?2:r>=10?3:r>=1?4:
 const fP=v=>v==null?'—':(v<0?'−':'')+big(Math.abs(v));
 const fC=(v,p)=>(v<0?'−':'+')+big(Math.abs(v),p);
 const fQ=v=>v==null?'':(v<0?'−':'+')+Math.abs(v).toFixed(2)+'%';
+const EMB={'NYMEX:CL1!':'TVC:USOIL','ICEEUR:BRN1!':'TVC:UKOIL','NYMEX:NG1!':'CAPITALCOM:NATURALGAS','COMEX:GC1!':'TVC:GOLD','COMEX:SI1!':'TVC:SILVER','NYMEX:PL1!':'TVC:PLATINUM','NYMEX:PA1!':'TVC:PALLADIUM','COMEX:HG1!':'OANDA:XCUUSD','CBOT:ZW1!':'OANDA:WHEATUSD','CBOT:ZC1!':'OANDA:CORNUSD','CBOT:ZS1!':'OANDA:SOYBNUSD','ICEUS:KC1!':'CAPITALCOM:COFFEE','ICEUS:SB1!':'OANDA:SUGARUSD','ICEUS:CC1!':'CAPITALCOM:COCOA','ICEUS:CT1!':'CAPITALCOM:COTTON','CME_MINI:ES1!':'OANDA:SPX500USD','CME_MINI:NQ1!':'OANDA:NAS100USD','CBOT_MINI:YM1!':'OANDA:US30USD','CME_MINI:RTY1!':'CAPITALCOM:RTY','EUREX:FDAX1!':'OANDA:DE30EUR','EUREX:FESX1!':'OANDA:EU50EUR','ICEUS:DX1!':'CAPITALCOM:DXY','CME:6E1!':'FX:EURUSD','CME:6B1!':'FX:GBPUSD','CME:6A1!':'FX:AUDUSD','CME:BTC1!':'BITSTAMP:BTCUSD','CME:ETH1!':'BITSTAMP:ETHUSD'};
+const BLK=/^(NYMEX|COMEX|CBOT|CME|CME_MINI|CBOT_MINI|ICEUS|ICEEUR|EUREX|LME):/;
 const table=(g,col)=>{
   const d=document.createElement('div');d.className='c sec';d.style.setProperty('--th',col||g.col||'#888');
   d.innerHTML='<h2><b></b><span class="upd"></span></h2><div class="tw"><table class="px"><thead><tr><th></th><th>'+tx('Last','آخر سعر')+'</th>'+PL.map(p=>'<th>'+(ar?p[1]:p[0])+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class="chs"><div class="chh"><span>'+tx('Chart','الرسم البياني')+'</span><select aria-label="'+tx('Chart symbol','اختر الرمز')+'"></select></div><div class="w chw"></div></div>';
   d.querySelector('h2 b').textContent=L(g);
   const tb=d.querySelector('tbody'),sel=d.querySelector('select');
-  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.dataset.n=r[ar?2:1];tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);sel.appendChild(new Option(r[ar?2:1],r[3]||r[0]))});
+  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.dataset.n=r[ar?2:1];tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);const cs=r[3]||EMB[r[0]]||r[0];if(!r[3]&&!EMB[r[0]]&&BLK.test(r[0]))return;sel.appendChild(new Option(r[ar?2:1],cs))});
   $('page').appendChild(d);
-  if(g.nochart){d.querySelector('.chs').remove();return}
+  if(g.nochart||!sel.options.length){d.querySelector('.chs').remove();return}
   const host=d.querySelector('.chw');host.id='w'+(++n);
   const draw=()=>{const s=sel.value,slow=/^(FRED|INDEX):/.test(s);widget(host.id,'advanced-chart',{autosize:true,symbol:s,interval:slow?'D':'60',timezone:'Africa/Cairo',theme:'dark',style:slow?'2':'1',hide_side_toolbar:true,allow_symbol_change:false,calendar:false})};
   d._go=draw;sel.onchange=draw;IO.observe(d);
