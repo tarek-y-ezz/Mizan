@@ -60,6 +60,11 @@ table.px thead th{font-size:.8em;color:var(--m);padding:.55em .4em}
 table.px th:first-child{text-align:start;position:sticky;inset-inline-start:0;white-space:normal;min-width:5em;max-width:6.8em;line-height:1.25;z-index:1;background:color-mix(in srgb,var(--th) 9%,#10161d)}
 table.px tbody tr:nth-child(even) th:first-child{background:color-mix(in srgb,var(--th) 17%,#141c25)}
 table.px td.p{font-weight:600}
+.srch{width:100%;box-sizing:border-box;font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:.55em .7em;max-width:none}
+.mbtn{font:inherit;background:color-mix(in srgb,var(--th) 22%,var(--bg));color:var(--t);border:1px solid var(--th);border-radius:8px;padding:.5em 1.2em;cursor:pointer}
+table.egx thead th{cursor:pointer;user-select:none}table.egx tbody tr{cursor:pointer}
+table.egx th small{display:block;color:var(--m);font-size:.78em;direction:ltr;text-align:start}
+table.egx td[dir]{direction:ltr}
 table.px td b{display:block;font-weight:600;direction:ltr}
 table.px td i{display:block;font-style:normal;font-size:.82em;direction:ltr}
 table.px td.up{color:var(--up)}table.px td.dn{color:var(--dn)}
@@ -258,6 +263,61 @@ const SOURCES=[
  [['Central banks & data','البنوك المركزية والبيانات'],[['European Central Bank','https://www.ecb.europa.eu',['Euro rates','فائدة اليورو']],['Bank of England','https://www.bankofengland.co.uk',['UK rates','فائدة بريطانيا']],['Bank of Japan','https://www.boj.or.jp/en/',['Japan rates','فائدة اليابان']],['FRED','https://fred.stlouisfed.org',['US economic figures','أرقام الاقتصاد الأمريكي']],['US Treasury','https://home.treasury.gov',['US government debt','الدين الأمريكي']],['US energy data','https://www.eia.gov',['Oil & gas stocks','مخزونات النفط والغاز']],['Trading Economics','https://tradingeconomics.com/calendar',['World release dates','مواعيد البيانات']]]],
  [['Company filings & shipping','إفصاحات الشركات والشحن'],[['RNS (London)','https://www.londonstockexchange.com/news',['UK companies','شركات بريطانيا']],['SEDAR+','https://www.sedarplus.ca',['Canadian companies','شركات كندا']],['HKEXnews','https://www.hkexnews.hk',['Hong Kong companies','شركات هونج كونج']],['BamSEC','https://www.bamsec.com',['Search US filings','بحث في الإفصاحات']],['Quartr','https://quartr.com',['Company results calls','مكالمات نتائج الشركات']],['Freightos (FBX)','https://www.freightos.com/enterprise/terminal/freightos-baltic-index-global-container-pricing-index/',['Container shipping cost','تكلفة شحن الحاويات']]]]
 ];
+
+/* ---------- every EGX stock, and a look-up for any stock ---------- */
+const EGXURL='https://raw.githubusercontent.com/tarek-y-ezz/Mizan/data/egx.json';
+let EGX=null,PANEL=null;const ES={k:9,d:1,q:'',all:false};
+const fV=v=>v==null?'—':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':String(Math.round(v));
+const pcs=v=>v==null?'<span class="na">—</span>':'<span style="color:var(--'+(v>0?'up':v<0?'dn':'m')+')">'+(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%</span>';
+function stockPanel(sym,jump){
+  if(!PANEL||!document.body.contains($(PANEL.c))){
+    const a=card('',470,tx('Chart','الرسم البياني'),'',TC[tab]),b=card('',420,tx('Company profile','نبذة عن الشركة'),'',TC[tab]),c=card('',560,tx('Financial statements','القوائم المالية'),'',TC[tab]);
+    PANEL={c:a.id,p:b.id,f:c.id,t:a.el.querySelector('h2 span'),el:a.el};
+  }
+  PANEL.t.textContent=sym;
+  widget(PANEL.c,'advanced-chart',{autosize:true,symbol:sym,interval:'D',timezone:'Africa/Cairo',theme:'dark',style:'1',hide_side_toolbar:true,allow_symbol_change:true,calendar:false});
+  widget(PANEL.p,'symbol-profile',{symbol:sym});
+  widget(PANEL.f,'financials',{symbol:sym,displayMode:'regular'});
+  if(jump)PANEL.el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function egxCard(){
+  const d=document.createElement('div');d.className='c sec';d.style.setProperty('--th','#e0525e');
+  const H=[['',null],[tx('Last','آخر سعر'),3],[tx('Day','يوم'),4],[tx('Week','أسبوع'),5],[tx('Month','شهر'),6],[tx('Year','سنة'),7],[tx('Volume','الحجم'),8]];
+  d.innerHTML='<h2><b></b><span class="upd"></span></h2><div style="padding:8px 10px 2px"><input class="srch" type="search" autocomplete="off"></div><div class="tw"><table class="px egx"><thead><tr></tr></thead><tbody></tbody></table></div><div style="padding:10px;text-align:center"><button class="mbtn"></button></div><p class="note" style="padding:0 12px 10px"></p>';
+  d.querySelector('h2 b').textContent=tx('All Egyptian Exchange stocks','كل أسهم البورصة المصرية');
+  const inp=d.querySelector('input');inp.placeholder=tx('Search a company or code…','ابحث باسم الشركة أو الرمز…');
+  d.querySelector('p.note').textContent=tx('Tap a heading to sort, tap a stock to open its chart, profile and financials below. Prices are 15 minutes late; company names are in English.','اضغط على العنوان للترتيب، واضغط على السهم لفتح الرسم والنبذة والقوائم المالية في الأسفل. الأسعار متأخرة ١٥ دقيقة وأسماء الشركات بالإنجليزية.');
+  const tr=d.querySelector('thead tr');H.forEach(h=>{const t=document.createElement('th');t.textContent=h[0];if(h[1]!=null)t.onclick=()=>{ES.d=ES.k===h[1]?-ES.d:1;ES.k=h[1];draw()};tr.appendChild(t)});
+  const tb=d.querySelector('tbody'),more=d.querySelector('.mbtn');
+  function draw(){
+    if(!EGX){tb.innerHTML='<tr><td colspan="7" style="padding:1em">'+tx('loading…','جار التحميل…')+'</td></tr>';more.style.display='none';return}
+    const q=ES.q.trim().toLowerCase();
+    let r=EGX.rows.filter(x=>!q||x[2].toLowerCase().includes(q)||x[1].toLowerCase().includes(q));
+    const key=x=>x[ES.k]==null?(ES.d>0?-Infinity:Infinity):x[ES.k];
+    r.sort((a,b)=>(key(b)-key(a))*ES.d);
+    const tot=r.length,show=(ES.all||q)?r:r.slice(0,30);
+    tb.innerHTML='';
+    show.forEach(x=>{const row=document.createElement('tr');row.innerHTML='<th><span></span><small></small></th><td class="p"></td><td></td><td></td><td></td><td></td><td></td>';
+      row.querySelector('span').textContent=x[2];row.querySelector('small').textContent=x[1];
+      const c=row.children;c[1].textContent=big(x[3],x[3]);c[2].innerHTML=pcs(x[4]);c[3].innerHTML=pcs(x[5]);c[4].innerHTML=pcs(x[6]);c[5].innerHTML=pcs(x[7]);c[6].textContent=fV(x[8]);c[6].dir='ltr';
+      row.onclick=()=>stockPanel(x[0],true);tb.appendChild(row)});
+    more.style.display=(!q&&tot>30)?'':'none';more.textContent=ES.all?tx('Show fewer','عرض أقل'):tx('Show all '+tot+' stocks','عرض كل الأسهم ('+tot+')');
+    const t=EGX.updated?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(EGX.updated)):'';
+    d.querySelector('.upd').textContent=tx('data ','البيانات ')+t;
+  }
+  more.onclick=()=>{ES.all=!ES.all;draw()};inp.oninput=()=>{ES.q=inp.value;draw()};
+  $('page').appendChild(d);draw();
+  if(!EGX)fetch(EGXURL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rows){EGX=j;if(document.body.contains(d))draw()}}).catch(()=>{});
+}
+function lookupCard(){
+  const c=card('',0,tx('Look up any stock in the world','ابحث عن أي سهم في العالم'),'',TC[tab]);
+  const w=$(c.id);w.style.padding='10px 12px';
+  w.innerHTML='<div style="display:flex;gap:8px"><input class="srch" dir="ltr" style="flex:1" autocomplete="off" placeholder="NASDAQ:AAPL  ·  NYSE:KO  ·  EGX:COMI"><button class="mbtn"></button></div><p class="note" style="padding-top:8px"></p>';
+  w.querySelector('button').textContent=tx('Open','عرض');
+  w.querySelector('p').textContent=tx('Type the exchange, a colon, then the code (for example NASDAQ:MSFT). Inside the chart you can also use the search box at its top left to switch to any stock.','اكتب البورصة ثم نقطتين ثم رمز السهم (مثال NASDAQ:MSFT). ويمكنك أيضاً استخدام خانة البحث داخل الرسم لفتح أي سهم.');
+  const go=()=>{const v=w.querySelector('input').value.trim().toUpperCase();if(v)stockPanel(v,true)};
+  w.querySelector('button').onclick=go;w.querySelector('input').onkeydown=e=>{if(e.key==='Enter')go()};
+}
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
   document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
@@ -269,9 +329,12 @@ function render(){
     table(pick('US yields & rates (%)','العوائد والفائدة الأمريكية (٪)',['FRED:DFF','FRED:DGS3MO','FRED:DGS2','FRED:DGS5','FRED:DGS10','FRED:DGS30'],'#a78bfa'));
   }else if(tab==='stocks'){
     TABS.stocks[2].forEach(k=>table(G[k]));
+    lookupCard();
     widget(card('h',470,tx('Egypt: today’s map of the main shares','مصر: خريطة الأسهم الرئيسية'),'','#5b9bff').id,'stock-heatmap',{dataSource:'EGXEGX30',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',470,tx('US: today’s map of the main shares','أمريكا: خريطة الأسهم'),'','#3f7ae0').id,'stock-heatmap',{dataSource:'SPX500',blockSize:'market_cap_basic',blockColor:'change',grouping:'sector',hasTopBar:false});
     widget(card('h',480,tx('US: biggest movers','أمريكا: الأكثر حركة'),'','#7d8cff').id,'hotlists',{exchange:'US',showChart:false});
+  }else if(tab==='eg'){
+    TABS.eg[2].forEach(k=>table(G[k]));egxCard();
   }else if(tab==='news'){
     widget(card('h',620,tx('Market headlines','أخبار الأسواق'),'','#2cc5c5').id,'timeline',{feedMode:'all_symbols',displayMode:'regular'});
     widget(card('h',620,tx('Economic calendar','الأجندة الاقتصادية'),'','#3aa8c9').id,'events',{importanceFilter:'0,1',countryFilter:'us,eu,gb,jp,cn,sa,ae,eg'});
