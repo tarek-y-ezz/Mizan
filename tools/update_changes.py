@@ -20,12 +20,12 @@ YLD='''TVC:US10Y TVC:DE10Y TVC:GB10Y TVC:FR10Y TVC:IT10Y TVC:ES10Y TVC:JP10Y TVC
 ETF='''AMEX:SPY NASDAQ:QQQ AMEX:DIA AMEX:IWM AMEX:VTI AMEX:SCHD AMEX:EFA AMEX:EEM AMEX:VWO AMEX:FXI AMEX:EWJ AMEX:EWG AMEX:EWU AMEX:EWZ NASDAQ:TLT NASDAQ:IEF NASDAQ:BND AMEX:LQD AMEX:HYG AMEX:GLD AMEX:SLV AMEX:USO AMEX:UNG AMEX:VNQ AMEX:UUP AMEX:BITO NASDAQ:IBIT AMEX:XLK AMEX:XLF AMEX:XLE AMEX:XLV AMEX:XLY AMEX:XLP AMEX:XLI AMEX:XLU AMEX:XLB AMEX:XLRE AMEX:XLC'''.split()
 SC={k:k for k in DIRECT+FUT+ETF+CRY+YLD}; SC.update(ALT)
 # later contract months are not known as '2!','3!' to the data source, so look up dated contracts and pick the n-th one still trading
-CURVE={('NYMEX','CL'):[2,3,6],('ICEEUR','BRN'):[2,3],('NYMEX','NG'):[2,3]}
+CURVE={('NYMEX','CL'):[2,3,6,12,24],('ICEEUR','BRN'):[2,3,6,12,24],('NYMEX','NG'):[2,3,6,12,24]}
 MC='FGHJKMNQUVXZ'
 def cands():
     d=dt.date.today();out=[]
     for ex,root in CURVE:
-        for i in range(0,16):
+        for i in range(0,32):
             m=d.month-1+i;y=d.year+m//12;out.append(f'{ex}:{root}{MC[m%12]}{y}')
     return out
 FRED_PCT='PIORECRUSDM PNGASEUUSDM PNGASJPUSDM PCOALAUUSDM PPOILUSDM PSUNOUSDM PRICENPQUSDM WPU0652013A WPU101'.split()
