@@ -103,6 +103,9 @@ const G={
  fag:['Farm & food futures (front month)','عقود الغذاء والمزارع الآجلة (الشهر الأقرب)',[['CBOT:ZW1!','Wheat','القمح'],['CBOT:ZC1!','Corn','الذرة'],['CBOT:ZS1!','Soybeans','فول الصويا'],['CBOT:ZL1!','Soybean oil','زيت الصويا'],['CBOT:ZM1!','Soybean meal','كسب الصويا'],['ICEUS:KC1!','Coffee','البن'],['ICEUS:SB1!','Sugar','السكر'],['ICEUS:CC1!','Cocoa','الكاكاو'],['ICEUS:CT1!','Cotton','القطن'],['CME:LE1!','Live cattle','الماشية الحية'],['CME:HE1!','Lean hogs','الخنازير']]],
  fix:['Stock-index futures','عقود مؤشرات الأسهم الآجلة',[['CME_MINI:ES1!','S&P 500 future','عقد إس آند بي ٥٠٠'],['CME_MINI:NQ1!','Nasdaq 100 future','عقد ناسداك ١٠٠'],['CBOT_MINI:YM1!','Dow future','عقد داو جونز'],['CME_MINI:RTY1!','Russell 2000 future','عقد راسل ٢٠٠٠'],['EUREX:FDAX1!','DAX future','عقد داكس'],['EUREX:FESX1!','Euro Stoxx 50 future','عقد يورو ستوكس ٥٠']]],
  fcu:['Currency & crypto futures','عقود العملات والعملات الرقمية الآجلة',[['ICEUS:DX1!','Dollar index future','عقد مؤشر الدولار'],['CME:6E1!','Euro future','عقد اليورو'],['CME:6B1!','Pound sterling future','عقد الجنيه الإسترليني'],['CME:6J1!','Yen future','عقد الين'],['CME:6A1!','Australian dollar future','عقد الدولار الأسترالي'],['CME:6C1!','Canadian dollar future','عقد الدولار الكندي'],['CME:6S1!','Swiss franc future','عقد الفرنك السويسري'],['CME:BTC1!','Bitcoin future','عقد بيتكوين'],['CME:ETH1!','Ether future','عقد إيثريوم']]]
+,
+ egold:['Gold in Egyptian pounds (calculated)','الذهب بالجنيه المصري (محسوب)',[['CALC:XAU24','Gold 24k, per gram','ذهب عيار ٢٤ للجرام','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035'],['CALC:XAU21','Gold 21k, per gram','ذهب عيار ٢١ للجرام','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035*0.875'],['CALC:XAU18','Gold 18k, per gram','ذهب عيار ١٨ للجرام','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035*0.75'],['CALC:XAUGP','Gold pound (8 g of 21k)','الجنيه الذهب (٨ جرام عيار ٢١)','OANDA:XAUUSD*FX_IDC:USDEGP/31.1035*0.875*8'],['CALC:XAUOZ','Gold ounce','أونصة الذهب','OANDA:XAUUSD*FX_IDC:USDEGP']]],
+ egfx:['Egyptian pound: what one unit costs','الجنيه المصري: سعر الوحدة بالجنيه',[['FX_IDC:USDEGP','US dollar','الدولار الأمريكي'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','British pound','الجنيه الإسترليني'],['FX_IDC:SAREGP','Saudi riyal','الريال السعودي'],['FX_IDC:AEDEGP','UAE dirham','الدرهم الإماراتي'],['FX_IDC:KWDEGP','Kuwaiti dinar','الدينار الكويتي']]]
 };
 
 const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
@@ -114,6 +117,7 @@ const HOME=[
 ];
 const TABS={
  home:['Home','الرئيسية'],
+ eg:['Egypt','مصر',['egold','egfx']],
  stocks:['Stocks','الأسهم',['us','eu','me']],
  fx:['Currencies','العملات',['major','egp','emfx','crypto']],
  goods:['Commodities','السلع',['metal','energy','agri','monthly','ship']],
@@ -126,6 +130,7 @@ const NOTE={
  home:['Egypt’s index is 15 minutes late. The US yield is the latest published day, not live.','المؤشر المصري متأخر ١٥ دقيقة. العائد الأمريكي آخر يوم منشور وليس لحظياً.'],
  stocks:['World index prices are broker quotes, not official exchange prices. A “fund” is a US-listed fund holding that country’s shares, in dollars.','أسعار المؤشرات العالمية من وسطاء وليست أسعار البورصة الرسمية. «صندوق» يعني صندوقاً أمريكياً يملك أسهم تلك الدولة بالدولار.'],
  fx:['Egyptian pound rows show pounds for one unit of the other currency.','صفوف الجنيه تعرض عدد الجنيهات مقابل وحدة واحدة.'],
+ eg:['Gold is world price × the dollar rate, so local jewellers (who add a margin and making charges) will quote more. Rates and inflation come from the Central Bank of Egypt and are checked daily.','الذهب هنا = السعر العالمي × سعر الدولار، لذا يطلب الصاغة سعراً أعلى (هامش ومصنعية). الفائدة والتضخم من البنك المركزي المصري ويُراجعان يومياً.'],
  fut:['A future is a contract to buy or sell later at a price fixed today. “Front month” is the nearest contract; later months show what the market expects. Prices are in each contract’s own currency, and may be 10–15 minutes late.','العقد الآجل اتفاق على الشراء أو البيع لاحقاً بسعر يُحدد اليوم. «الشهر الأقرب» هو أقرب عقد، والأشهر التالية تُظهر توقعات السوق. الأسعار بعملة كل عقد وقد تتأخر ١٠–١٥ دقيقة.'],
  goods:['Prices are in US dollars from brokers. Monthly rows and shipping cost are not live.','الأسعار بالدولار من وسطاء. الصفوف الشهرية وتكلفة الشحن ليست لحظية.'],
  rates:['A yield is the yearly return in percent. Its changes are in percentage points.','العائد هو الربح السنوي بالنسبة المئوية. التغير فيه بالنقاط المئوية.'],
@@ -136,9 +141,9 @@ let ar=store.get('ar',true), tab=store.get('tab','home');
 const SIZES=[0.85,1,1.15,1.3,1.5];let fsI=store.get('fsI',1);if(!(fsI>=0&&fsI<SIZES.length))fsI=1;let FS=SIZES[fsI];
 let PER=store.get('per','1D');
 const PERS=[['1D','Day','يوم'],['1M','Month','شهر'],['3M','3 months','٣ أشهر'],['12M','Year','سنة']];
-const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
-const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
-const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
+const TC={home:'#e3b341',stocks:'#4f8cff',fx:'#2fbf71',goods:'#f08a3c',eg:'#e0525e',fut:'#e0793a',rates:'#a78bfa',news:'#2cc5c5',src:'#9aa7b4'};
+const IC={home:'🏠',stocks:'📈',fx:'💱',goods:'🛢',eg:'🏛',fut:'⏳',rates:'🏦',news:'📰',src:'🔗'};
+const GC={us:'#4f8cff',eu:'#38b6e8',me:'#7d8cff',major:'#2fbf71',egp:'#5ad19a',emfx:'#8bd450',crypto:'#1fb5a0',metal:'#e3b341',energy:'#f08a3c',egold:'#e3b341',egfx:'#e0525e',fen:'#ff9e57',fcv:'#f4b07a',fmt:'#e3b341',fag:'#a7c957',fix:'#4f8cff',fcu:'#2fbf71',agri:'#a7c957',monthly:'#d9a066',ship:'#e0c36a',curve:'#a78bfa',world10:'#c084fc',rates:'#8b7cf6',spread:'#d08cf0',bondfut:'#9aa5ff'};
 Object.keys(G).forEach(k=>{G[k].col=GC[k]});
 document.documentElement.style.setProperty('--fs',FS);
 if(!TABS[tab])tab='home';
@@ -171,7 +176,7 @@ const table=(g,col)=>{
   d.innerHTML='<h2><b></b><span class="upd"></span></h2><div class="tw"><table class="px"><thead><tr><th></th><th>'+tx('Last','آخر سعر')+'</th>'+PL.map(p=>'<th>'+(ar?p[1]:p[0])+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class="chs"><div class="chh"><span>'+tx('Chart','الرسم البياني')+'</span><select aria-label="'+tx('Chart symbol','اختر الرمز')+'"></select></div><div class="w chw"></div></div>';
   d.querySelector('h2 b').textContent=L(g);
   const tb=d.querySelector('tbody'),sel=d.querySelector('select');
-  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);sel.appendChild(new Option(r[ar?2:1],r[0]))});
+  g[2].forEach(r=>{const tr=document.createElement('tr');tr.dataset.s=r[0];tr.innerHTML='<th></th><td class="p"></td><td></td><td></td><td></td><td></td>';tr.firstChild.textContent=r[ar?2:1];tb.appendChild(tr);sel.appendChild(new Option(r[ar?2:1],r[3]||r[0]))});
   $('page').appendChild(d);
   const host=d.querySelector('.chw');host.id='w'+(++n);
   const draw=()=>{const s=sel.value,slow=/^(FRED|INDEX):/.test(s);widget(host.id,'advanced-chart',{autosize:true,symbol:s,interval:slow?'D':'60',timezone:'Africa/Cairo',theme:'dark',style:slow?'2':'1',hide_side_toolbar:true,allow_symbol_change:false,calendar:false})};
@@ -191,7 +196,13 @@ function paint(){
   const t=CH?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CH.updated)):'';
   document.querySelectorAll('.sec .upd').forEach(e=>e.textContent=CH?tx('data ','البيانات ')+t:tx('loading…','جار التحميل…'));
 }
-function loadCh(){fetch(CHURL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.rows&&(!CH||d.updated>=CH.updated)){CH=d;paint()}}).catch(()=>{})}
+function derive(d){
+  const g=d.rows['OANDA:XAUUSD'],f=d.rows['FX_IDC:USDEGP'];if(!g||!f)return;
+  [['CALC:XAU24',1/31.1035],['CALC:XAU21',.875/31.1035],['CALC:XAU18',.75/31.1035],['CALC:XAUGP',7/31.1035],['CALC:XAUOZ',1]].forEach(([k,m])=>{
+    const p=g.p*f.p*m,q=[0,1,2,3].map(i=>g.q[i]==null||f.q[i]==null?null:((1+g.q[i]/100)*(1+f.q[i]/100)-1)*100);
+    d.rows[k]={p,q,c:q.map(v=>v==null?null:p-p/(1+v/100)),k:'pct'}});
+}
+function loadCh(){fetch(CHURL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.rows&&(!CH||d.updated>=CH.updated)){derive(d);CH=d;paint()}}).catch(()=>{})}
 function chartCard(keys){
   const c=card('',430,tx('Chart','الرسم البياني'),'',TC[tab]);
   const sel=document.createElement('select');sel.setAttribute('aria-label',tx('Chart symbol','اختر الرمز'));
@@ -205,17 +216,17 @@ function chartCard(keys){
 const clean=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
 let extra={"checked": "2026-12-11", "sections": [{"tabs": ["glance", "stocks"], "en": "Arab stock markets (last close)", "ar": "البورصات العربية (آخر إغلاق)", "src": [["CNBC عربية", "https://www.cnbcarabia.com/"]], "rows": [["Egypt", "مصر", "50,725.20  (-0.44%)", "2026-12-10"], ["Saudi Arabia", "السعودية", "10,145.93  (+0.18%)", "2026-12-10"], ["Dubai", "دبي", "6,839.95", "2026-12-10"], ["Abu Dhabi", "أبو ظبي", "10,171.21  (+0.23%)", "2026-12-10"], ["Kuwait", "الكويت", "9,557.55  (-0.17%)", "2026-12-10"], ["Qatar", "قطر", "9,821.77  (+2.16%)", "2026-12-10"], ["Muscat", "مسقط", "7,624.55  (+0.08%)", "2026-12-10"], ["Morocco", "المغرب", "16,664.12", "2026-12-10"]]}, {"tabs": ["com"], "en": "Urea & sulphur (latest market reports)", "ar": "اليوريا والكبريت (أحدث تقارير السوق)", "src": [["UkrAgroConsult", "https://ukragroconsult.com/en/news/global-urea-and-sulfur-prices-decline-but-fertilizer-price-increase-risks-persist-in-2027/"], ["Commodity News", "https://commoditynews.morgandowney.com/news/2026-12-08"]], "rows": [["Urea, granular, Egypt export", "يوريا محببة - تصدير مصر", "$465–475 / t", "2026-12-08"], ["Urea, granular, China export", "يوريا محببة - تصدير الصين", "$395–410 / t", "2026-12-08"], ["Urea, granular, Black Sea export", "يوريا محببة - البحر الأسود", "$410–445 / t", "2026-12-08"], ["Urea, prilled, China export", "يوريا (برِل) - تصدير الصين", "$330–340 / t", "2026-12-08"], ["Urea, delivered to Brazil", "يوريا واصلة البرازيل", "$430–450 / t", "2026-12-08"], ["Sulphur, Gulf export", "كبريت - تصدير الخليج", "$530–570 / t", "2026-12-08"]]}, {"tabs": ["com"], "en": "World Bank monthly fertiliser prices", "ar": "أسعار الأسمدة الشهرية - البنك الدولي", "src": [["World Bank Pink Sheet", "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf"], ["Agromer (potash, TSP)", "https://agromer.org/fertilizer-prices-2026/"]], "rows": [["Urea, Middle East", "يوريا - الشرق الأوسط", "$414.4 / t", "2026-11"], ["DAP (phosphate fertiliser)", "داب (سماد فوسفاتي)", "$779.8 / t", "2026-11"], ["TSP (super phosphate)", "تربل سوبر فوسفات", "$676 / t", "2026-11"], ["Potash", "البوتاس", "$354 / t", "2026-11"], ["Phosphate rock, North Africa", "صخر الفوسفات - شمال أفريقيا", "$130 / t", "2026-11"]]}, {"tabs": ["glance", "bond"], "en": "Egypt: borrowing rates and inflation", "ar": "مصر: أسعار الفائدة والتضخم", "src": [["Central Bank of Egypt: treasury bills", "https://www.cbe.org.eg/en/auctions/egp-t-bills"], ["Central Bank of Egypt: rates and inflation", "https://www.cbe.org.eg/en"]], "rows": [["Treasury bill, 3 months", "أذون خزانة ٣ أشهر", "25.13%", "2026-12-06"], ["Treasury bill, 6 months", "أذون خزانة ٦ أشهر", "25.719%", "2026-12-10"], ["Treasury bill, 9 months", "أذون خزانة ٩ أشهر", "26.235%", "2026-12-06"], ["Treasury bill, 12 months", "أذون خزانة ١٢ شهراً", "26.436%", "2026-12-10"], ["Central bank deposit rate", "فائدة الإيداع", "20%", "2026-10-29"], ["Central bank lending rate", "فائدة الإقراض", "21%", "2026-10-29"], ["Yearly inflation, cities (November)", "التضخم السنوي بالمدن (نوفمبر)", "14.3%", "2026-12-10"]]}, {"tabs": ["bond"], "en": "US yields: second source", "ar": "عوائد أمريكا: مصدر ثانٍ", "src": [["US Federal Reserve H.15", "https://www.federalreserve.gov/releases/h15/"]], "rows": [["2 years", "سنتان", "4.78%", "2026-12-09"], ["10 years", "١٠ سنوات", "4.92%", "2026-12-09"], ["30 years", "٣٠ سنة", "5.31%", "2026-12-09"]]}, {"tabs": ["news"], "en": "Dates to watch", "ar": "مواعيد مهمة", "src": [["الشرق بلومبرغ", "https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/"], ["Google Finance", "https://www.google.com/finance/"]], "rows": [["Oracle company results", "نتائج أعمال أوراكل", "", "2026-12-14"], ["Egypt central bank interest rate meeting", "اجتماع البنك المركزي المصري لتحديد الفائدة", "", "2026-12-17"], ["Micron, Nike and Accenture results", "نتائج ميكرون ونايكي وأكسنتشر", "", "2026-12-17"]]}, {"tabs": ["news"], "en": "News in brief", "ar": "موجز الأخبار", "src": [["الشرق بلومبرغ", "https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/"], ["CNBC عربية", "https://www.cnbcarabia.com/"], ["Google Finance", "https://www.google.com/finance/"]], "rows": [["US central bank raised its interest rate by a quarter point", "البنك المركزي الأمريكي رفع الفائدة ربع نقطة", "", "2026-12-09"], ["US main share indexes fell about 3% in one session", "المؤشرات الأمريكية الرئيسية هبطت نحو ٣٪ في جلسة واحدة", "", "2026-12-10"], ["US yearly inflation was 3.7% in November", "التضخم السنوي الأمريكي ٣٫٧٪ في نوفمبر", "", "2026-12-10"], ["Egypt raised the gas price for steel, petrochemical and non-nitrogen fertiliser plants by about 13%", "مصر رفعت سعر الغاز لمصانع الحديد والبتروكيماويات والأسمدة غير الأزوتية بنحو ١٣٪", "", "2026-12-10"]]}]};
-const WHERE={home:'glance',stocks:'stocks',goods:'com',rates:'bond',news:'news'};
+const WHERE={home:'glance',eg:'egy',stocks:'stocks',goods:'com',rates:'bond',news:'news'};
 function dataCards(){
   document.querySelectorAll('.extra').forEach(x=>x.remove());
   const key=WHERE[tab];if(!key)return;
-  const COLK={glance:'#e3b341',stocks:'#4f8cff',com:'#f08a3c',bond:'#a78bfa',news:'#2cc5c5'};
+  const COLK={egy:'#e0525e',glance:'#e3b341',stocks:'#4f8cff',com:'#f08a3c',bond:'#a78bfa',news:'#2cc5c5'};
   const make=html=>{const d=document.createElement('div');d.className='c extra';d.style.setProperty('--th',COLK[key]||'#888');d.innerHTML=html;return d};
   let cards;
   if(!extra)cards=[make('<div class="body warn">'+tx('Official figures file not loaded.','لم يتم تحميل ملف الأرقام الرسمية.')+'</div>')];
   else{
     const age=Math.floor((Date.parse(today())-Date.parse(extra.checked))/864e5);
-    cards=extra.sections.filter(x=>x.tabs.includes(key)).map(x=>make(
+    cards=extra.sections.filter(x=>x.tabs.includes(key)||(key==='egy'&&/^Egypt: /.test(x.en))).map(x=>make(
       '<h2><b>'+clean(x[ar?'ar':'en'])+'</b><span>'+tx('checked ','آخر فحص ')+clean(extra.checked)+'</span></h2><div class="body">'+
       (age>4?'<p class="warn">'+tx('Not checked for '+age+' days.','لم يتم التحديث منذ '+age+' يوماً')+'</p>':'')+
       '<table>'+x.rows.map(w=>'<tr><th>'+clean(w[ar?1:0])+'</th>'+(w[2]?'<td dir="ltr"><b>'+clean(w[2])+'</b></td>':'')+'<td dir="ltr" style="color:var(--m);font-size:.8em">'+clean(w[3])+'</td></tr>').join('')+'</table><p class="note" style="padding-top:8px">'+
@@ -248,7 +259,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.t===tab;b.classList.toggle('on',on);if(on)b.scrollIntoView({inline:'center',block:'nearest'})});
   document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
   $('sub').style.display='none';
-  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','stocks','fx','goods','fut','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
+  $('page').innerHTML='';$('note').textContent=L(NOTE[tab])+(['home','eg','stocks','fx','goods','fut','rates'].includes(tab)?tx(' Tables show the last value and the change over a day, week, month and year; the data file refreshes about every 15 minutes. The strip at the top and the charts are live.',' الجداول تعرض آخر قيمة والتغير خلال يوم وأسبوع وشهر وسنة، وملف البيانات يتحدث كل ١٥ دقيقة تقريباً. الشريط العلوي والرسوم لحظية.'):'');
   if(tab==='home'){
     table(['Key numbers','أهم الأرقام',[['EGX:EGX30','EGX 30','EGX 30'],['FX_IDC:USDEGP','Dollar in pounds','الدولار بالجنيه'],['OANDA:XAUUSD','Gold','الذهب'],['TVC:UKOIL','Brent oil','خام برنت'],['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FRED:DGS10','US 10-year yield','عائد أمريكا ١٠ سنوات'],['CAPITALCOM:VIX','Fear index (VIX)','مؤشر الخوف'],['CAPITALCOM:COPPER','Copper','النحاس']]],'#e3b341');
     HOME.forEach(g=>table(g));
