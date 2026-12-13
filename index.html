@@ -21,7 +21,11 @@ h1{font-size:1.15em;color:var(--a);white-space:nowrap;margin-inline-end:auto}
 .clk b{color:var(--t);display:block}.clk small{display:block;font-size:.85em}.clk.open{border-color:var(--up)}.clk.open small{color:var(--up)}
 .clk.pre small,.clk.close small{color:var(--a)}
 button{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:8px;padding:.35em .8em;cursor:pointer;touch-action:manipulation}
-#top{position:sticky;top:0;z-index:20;background:#0e141b;border-bottom:1px solid var(--l);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#stick{position:sticky;top:0;z-index:30;background:#0e141b;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+html{scroll-padding-top:var(--sh,0px)}
+body.sc #clocks,body.sc #sub{display:none}
+body.sc header{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+#top{background:#0e141b;border-bottom:1px solid var(--l)}
 nav{display:flex;gap:6px;overflow-x:auto;padding:7px 8px;scrollbar-width:none;scroll-snap-type:x proximity}
 nav::-webkit-scrollbar,#tape::-webkit-scrollbar{display:none}
 nav button{flex:1 0 auto;white-space:nowrap;padding:.65em 1em;font-size:1.02em;scroll-snap-align:center;border-color:color-mix(in srgb,var(--tc) 50%,var(--l));background:color-mix(in srgb,var(--tc) 10%,var(--c))}
@@ -78,9 +82,9 @@ table.px td.up{color:var(--up)}table.px td.dn{color:var(--dn)}
 </style>
 </head>
 <body>
-<header><h1 dir="ltr">⚖ EcoFinTabs</h1><button id="fsm" aria-label="smaller text">A−</button><button id="fsp" aria-label="bigger text">A+</button><button id="lang">EN</button><div id="clocks"></div></header>
+<div id="stick"><header><h1 dir="ltr">⚖ EcoFinTabs</h1><button id="fsm" aria-label="smaller text">A−</button><button id="fsp" aria-label="bigger text">A+</button><button id="lang">EN</button><div id="clocks"></div></header>
 <div id="top"><nav id="nav"></nav><div id="sub"></div></div>
-<div id="tape" class="w"></div>
+<div id="tape" class="w"></div></div>
 <main><p class="note" id="note"></p><div class="grid" id="page"></div></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -495,5 +499,5 @@ addEventListener('resize',()=>{clearTimeout(again);again=setTimeout(()=>{if(Math
 addEventListener('load',()=>{language();loadData();try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}});setInterval(clocks,15000);setInterval(loadData,3600000);loadCh();setInterval(loadCh,300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadData();loadCh()}});
 </script>
-</body>
+<script>(function(){var e=document.getElementById("stick");function m(){document.documentElement.style.setProperty("--sh",e.offsetHeight+"px")}m();addEventListener("resize",m);addEventListener("scroll",function(){var y=scrollY,c=document.body.classList;if(y>140&&!c.contains("sc"))c.add("sc");else if(y<30&&c.contains("sc"))c.remove("sc")},{passive:true});if(window.ResizeObserver)new ResizeObserver(m).observe(e)})()</script></body>
 </html>
