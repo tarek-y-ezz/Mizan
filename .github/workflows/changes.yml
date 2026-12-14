@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 # One long job refreshes the data every few minutes (GitHub's own schedule alone is too slow and uneven);
 # the schedule only restarts it when the previous one has ended.
 concurrency:
@@ -33,3 +34,8 @@ jobs:
             fi
             sleep 180
           done
+      - name: Queue the next long run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run changes.yml --repo "${{ github.repository }}" --ref main || true
