@@ -37,7 +37,17 @@ nav button.on{background:var(--tc);color:#0b0f14;border-color:var(--tc);font-wei
 #sub button{flex:1 1 0;min-width:0;padding:.4em .3em;font-size:.92em;white-space:nowrap}
 #fsm,#fsp{direction:ltr;font-weight:700}
 #sub button.on{background:var(--a);color:#111;border-color:var(--a);font-weight:700}
-#tape{height:calc(46px*var(--fs));overflow:hidden}
+#tape{height:calc(40px*var(--fs));overflow:hidden;direction:ltr;background:#0b0f14;border-top:1px solid var(--l)}
+.tp{display:flex;width:max-content;animation:tp 70s linear infinite;line-height:calc(40px*var(--fs))}
+.tp:hover{animation-play-state:paused}
+.tp>div{display:flex;flex:none}
+.ti{direction:ltr;unicode-bidi:isolate;white-space:nowrap;padding:0 18px;border-inline-end:1px solid var(--l);font-size:.95em}
+.ti b{unicode-bidi:isolate;color:var(--m);font-weight:600;margin-inline-end:8px}
+.ti em{font-style:normal;font-weight:700;margin-inline-end:8px;color:var(--t,#e8edf3)}
+.ti i{font-style:normal;font-weight:600;direction:ltr;unicode-bidi:isolate}
+.ti.up i{color:var(--up)}.ti.dn i{color:var(--dn)}
+@keyframes tp{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tp{animation:none}}
 main{padding:8px;max-width:1100px;margin:auto}
 .note{color:var(--m);font-size:.86em;padding:0 4px 8px}
 .grid{display:flex;flex-direction:column;gap:12px}
@@ -223,7 +233,7 @@ function paint(){
       e.innerHTML=c==null?'<span class="na">—</span>':'<b>'+fC(c,r.p)+'</b><i>'+(r.k==='pts'?tx('pts','نقطة'):fQ(q))+'</i>'}
   });
   const t=CH?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(new Date(CH.updated)):'';
-  if(window.myRedraw)window.myRedraw();
+  tapePaint();if(window.myRedraw)window.myRedraw();
   document.querySelectorAll('.sec .upd').forEach(e=>e.textContent=CH?tx('data ','البيانات ')+t:tx('loading…','جار التحميل…'));
 }
 function derive(d){
@@ -465,7 +475,17 @@ function render(){
   }else{TABS[tab][2].forEach(k=>table(G[k]))}
   dataCards();paint();
 }
-function tape(){widget('tape','ticker-tape',{displayMode:'compact',symbols:[['EGX:EGX30','EGX30'],['FX_IDC:USDEGP','USD/EGP'],['FOREXCOM:SPXUSD','S&P 500'],['OANDA:XAUUSD','Gold'],['TVC:UKOIL','Brent'],['FX:EURUSD','EUR/USD'],['BITSTAMP:BTCUSD','Bitcoin']].map(a=>({proName:a[0],title:a[1]}))})}
+const TP=[['EGX:EGX30','EGX 30','EGX 30'],['FX_IDC:USDEGP','USD/EGP','دولار/جنيه'],['TADAWUL:TASI','Saudi TASI','تاسي'],['DFM:DFMGI','Dubai','دبي'],['ADX:FADGI','Abu Dhabi','أبوظبي'],['FOREXCOM:SPXUSD','S&P 500','S&P 500'],['FOREXCOM:NSXUSD','Nasdaq 100','ناسداك ١٠٠'],['OANDA:XAUUSD','Gold','الذهب'],['TVC:UKOIL','Brent','برنت'],['TVC:USOIL','WTI','خام تكساس'],['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FX:EURUSD','EUR/USD','يورو/دولار'],['BITSTAMP:BTCUSD','Bitcoin','بيتكوين']];
+function tape(){
+  const e=$('tape');if(!e)return;
+  const one=TP.map(a=>'<span class="ti" data-s="'+a[0]+'"><b>'+clean(a[ar?2:1])+'</b><em>—</em><i></i></span>').join('');
+  e.innerHTML='<div class="tp"><div>'+one+'</div><div aria-hidden="true">'+one+'</div></div>';tapePaint()}
+function tapePaint(){
+  const e=$('tape');if(!e)return;
+  e.querySelectorAll('.ti').forEach(x=>{const r=CH&&CH.rows[x.dataset.s],em=x.children[1],i=x.children[2];
+    if(!r){em.textContent='—';i.textContent='';x.className='ti';return}
+    const q=r.q[0];em.textContent=fP(r.p);
+    i.textContent=q==null?'':(q>0?'▲ +':q<0?'▼ ':'')+q.toFixed(2)+'%';x.className='ti '+(q>0?'up':q<0?'dn':'')})}
 /* ---------- market clocks (holidays are not tracked) ---------- */
 const MK=[
  ['Cairo','القاهرة','Africa/Cairo',[0,1,2,3,4],[[570,600,'pre'],[600,855,'open'],[855,870,'close']]],
