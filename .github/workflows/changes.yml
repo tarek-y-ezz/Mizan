@@ -1,8 +1,7 @@
 name: update-changes
 on:
   schedule:
-    - cron: '*/15 6-21 * * 0-5'
-    - cron: '7 * * * *'
+    - cron: '*/5 * * * *'
   push:
     paths: ['tools/**','.github/workflows/changes.yml']
   workflow_dispatch:
