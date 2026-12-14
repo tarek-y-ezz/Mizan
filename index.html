@@ -500,7 +500,7 @@ function setSize(d){const n=Math.max(0,Math.min(SIZES.length-1,fsI+d));if(n===fs
 $('fsm').onclick=()=>setSize(-1);$('fsp').onclick=()=>setSize(1);
 let lastW=innerWidth,again;
 addEventListener('resize',()=>{clearTimeout(again);again=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>80){lastW=innerWidth;tape();render()}},400)});
-addEventListener('load',()=>{language();loadData();try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}});setInterval(clocks,15000);setInterval(loadData,3600000);loadCh();setInterval(loadCh,300000);
+addEventListener('load',()=>{language();loadData();try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}});setInterval(clocks,15000);setInterval(loadData,120000);loadCh();setInterval(loadCh,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadData();loadCh()}});
 </script>
 <script>(function(){var e=document.getElementById("stick");function m(){document.documentElement.style.setProperty("--sh",e.offsetHeight+"px")}m();addEventListener("resize",m);addEventListener("scroll",function(){var y=scrollY,c=document.body.classList;if(y>140&&!c.contains("sc"))c.add("sc");else if(y<30&&c.contains("sc"))c.remove("sc")},{passive:true});if(window.ResizeObserver)new ResizeObserver(m).observe(e)})()</script></body>
