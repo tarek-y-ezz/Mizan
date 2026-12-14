@@ -94,6 +94,7 @@ const store={get(k,d){try{const v=localStorage.getItem('mz2.'+k);return v===null
 const G={
  us:['US indices','المؤشرات الأمريكية',[['FOREXCOM:SPXUSD','S&P 500','إس آند بي ٥٠٠'],['FOREXCOM:NSXUSD','Nasdaq 100','ناسداك ١٠٠'],['FOREXCOM:DJI','Dow 30','داو جونز'],['CAPITALCOM:RTY','Russell 2000','راسل ٢٠٠٠'],['CAPITALCOM:VIX','VIX (fear)','مؤشر الخوف']]],
  eu:['Europe & Asia','أوروبا وآسيا',[['FOREXCOM:EU50','Euro 50','يورو ٥٠'],['FOREXCOM:GRXEUR','Germany 40','ألمانيا'],['FOREXCOM:UKXGBP','UK 100','بريطانيا'],['FOREXCOM:FRXEUR','France 40','فرنسا'],['FOREXCOM:JPXJPY','Japan 225','اليابان'],['FOREXCOM:HKXHKD','Hong Kong','هونج كونج'],['CAPITALCOM:CN50','China A50','الصين'],['FOREXCOM:AUXAUD','Australia','أستراليا']]],
+ arab:['Arab stock markets','البورصات العربية',[['EGX:EGX30','Egypt (EGX 30)','مصر (EGX 30)'],['TADAWUL:TASI','Saudi Arabia (TASI)','السعودية (تاسي)'],['DFM:DFMGI','Dubai (DFM)','دبي (DFM)'],['ADX:FADGI','Abu Dhabi (ADX)','أبو ظبي (ADX)'],['QSE:GNRI','Qatar (QE)','قطر (QE)'],['CSEMA:MASI','Morocco (MASI)','المغرب (MASI)']]],
  me:['Egypt & emerging markets','مصر والأسواق الناشئة',[['EGX:EGX30','EGX 30','EGX 30'],['EGX:EGX70EWI','EGX 70','EGX 70'],['EGX:EGX100EWI','EGX 100','EGX 100'],['AMEX:KSA','Saudi fund','صندوق السعودية'],['NASDAQ:UAE','UAE fund','صندوق الإمارات'],['NASDAQ:QAT','Qatar fund','صندوق قطر'],['NASDAQ:TUR','Turkey fund','صندوق تركيا'],['AMEX:EEM','Emerging fund','صندوق الناشئة']]],
  major:['Major currencies','العملات الرئيسية',[['CAPITALCOM:DXY','Dollar index','مؤشر الدولار'],['FX:EURUSD','EUR/USD','يورو/دولار'],['FX:GBPUSD','GBP/USD','استرليني/دولار'],['FX:USDJPY','USD/JPY','دولار/ين'],['FX:USDCHF','USD/CHF','دولار/فرنك'],['FX:AUDUSD','AUD/USD','أسترالي/دولار'],['FX:USDCAD','USD/CAD','دولار/كندي'],['FX:NZDUSD','NZD/USD','نيوزيلندي/دولار']]],
  egp:['Egyptian pound','الجنيه المصري',[['FX_IDC:USDEGP','Dollar','الدولار'],['FX_IDC:EUREGP','Euro','اليورو'],['FX_IDC:GBPEGP','Sterling','الاسترليني']]],
@@ -130,6 +131,7 @@ const G={
 const find=s=>Object.values(G).flatMap(g=>g[2]).find(r=>r[0]===s);
 const pick=(en,arn,list,col)=>{const a=[en,arn,list.map(find)];a.col=col;return a};
 const HOME=[
+ pick('Arab stock markets','البورصات العربية',['EGX:EGX30','TADAWUL:TASI','DFM:DFMGI','ADX:FADGI','QSE:GNRI','CSEMA:MASI'],'#e3b341'),
  pick('Stock indices','مؤشرات الأسهم',['EGX:EGX30','FOREXCOM:SPXUSD','FOREXCOM:NSXUSD','FOREXCOM:DJI','CAPITALCOM:RTY','FOREXCOM:GRXEUR','FOREXCOM:UKXGBP','FOREXCOM:JPXJPY','FOREXCOM:HKXHKD'],'#4f8cff'),
  pick('Currencies','العملات',['FX_IDC:USDEGP','FX_IDC:EUREGP','FX:EURUSD','FX:GBPUSD','FX:USDJPY','BITSTAMP:BTCUSD','BITSTAMP:ETHUSD'],'#2fbf71'),
  pick('Metals, energy & food','المعادن والطاقة والغذاء',['OANDA:XAUUSD','OANDA:XAGUSD','OANDA:XPTUSD','CAPITALCOM:COPPER','TVC:UKOIL','TVC:USOIL','CAPITALCOM:NATURALGAS','OANDA:WHEATUSD','OANDA:SUGARUSD'],'#f08a3c')
@@ -139,7 +141,7 @@ const TABS={
  my:['My list','قائمتي'],
  eg:['Egypt','مصر',['egold','egfx']],
  tools:['Investor tools','أدوات المستثمر',['sect','etfeq','etfbd']],
- stocks:['Stocks','الأسهم',['us','eu','me']],
+ stocks:['Stocks','الأسهم',['arab','us','eu','me']],
  fx:['Currencies','العملات',['major','egp','emfx','crypto']],
  goods:['Commodities','السلع',['metal','energy','agri','monthly','ship']],
  fut:['Futures','العقود الآجلة',['fen','fcv','fmt','fag','fdt','fix','fcu']],
@@ -195,7 +197,7 @@ const fP=v=>v==null?'—':(v<0?'−':'')+big(Math.abs(v));
 const fC=(v,p)=>(v<0?'−':'+')+big(Math.abs(v),p);
 const fQ=v=>v==null?'':(v<0?'−':'+')+Math.abs(v).toFixed(2)+'%';
 const EMB={'LME:NI1!':'FRED:PNICKUSDM','COMEX:ALI1!':'FRED:PALUMUSDM','NYMEX:CL1!':'TVC:USOIL','ICEEUR:BRN1!':'TVC:UKOIL','NYMEX:NG1!':'CAPITALCOM:NATURALGAS','COMEX:GC1!':'TVC:GOLD','COMEX:SI1!':'TVC:SILVER','NYMEX:PL1!':'TVC:PLATINUM','NYMEX:PA1!':'TVC:PALLADIUM','COMEX:HG1!':'OANDA:XCUUSD','CBOT:ZW1!':'OANDA:WHEATUSD','CBOT:ZC1!':'OANDA:CORNUSD','CBOT:ZS1!':'OANDA:SOYBNUSD','ICEUS:KC1!':'CAPITALCOM:COFFEE','ICEUS:SB1!':'OANDA:SUGARUSD','ICEUS:CC1!':'CAPITALCOM:COCOA','ICEUS:CT1!':'CAPITALCOM:COTTON','CME_MINI:ES1!':'OANDA:SPX500USD','CME_MINI:NQ1!':'OANDA:NAS100USD','CBOT_MINI:YM1!':'OANDA:US30USD','CME_MINI:RTY1!':'CAPITALCOM:RTY','EUREX:FDAX1!':'OANDA:DE30EUR','EUREX:FESX1!':'OANDA:EU50EUR','ICEUS:DX1!':'CAPITALCOM:DXY','CME:6E1!':'FX:EURUSD','CME:6B1!':'FX:GBPUSD','CME:6A1!':'FX:AUDUSD','CME:BTC1!':'BITSTAMP:BTCUSD','CME:ETH1!':'BITSTAMP:ETHUSD'};
-const BLK=/^(NYMEX|COMEX|CBOT|CME|CME_MINI|CBOT_MINI|ICEUS|ICEEUR|EUREX|LME):/;
+const BLK=/^(TADAWUL|DFM|ADX|QSE|NYMEX|COMEX|CBOT|CME|CME_MINI|CBOT_MINI|ICEUS|ICEEUR|EUREX|LME):/;
 const table=(g,col)=>{
   const d=document.createElement('div');d.className='c sec';d.style.setProperty('--th',col||g.col||'#888');
   d.innerHTML='<h2><b></b><span class="upd"></span></h2><div class="tw"><table class="px"><thead><tr><th></th><th>'+tx('Last','آخر سعر')+'</th>'+PL.map(p=>'<th>'+(ar?p[1]:p[0])+'</th>').join('')+'</tr></thead><tbody></tbody></table></div><div class="chs"><div class="chh"><span>'+tx('Chart','الرسم البياني')+'</span><select aria-label="'+tx('Chart symbol','اختر الرمز')+'"></select></div><div class="w chw"></div></div>';
@@ -257,7 +259,7 @@ function dataCards(){
   if(!extra)cards=[make('<div class="body warn">'+tx('Official figures file not loaded.','لم يتم تحميل ملف الأرقام الرسمية.')+'</div>')];
   else{
     const age=Math.floor((Date.parse(today())-Date.parse(extra.checked))/864e5);
-    cards=extra.sections.filter(x=>x.tabs.includes(key)||(key==='egy'&&/^Egypt: /.test(x.en))).map(x=>make(
+    cards=extra.sections.filter(x=>!/^(Arab stock markets|US yields: second source)/.test(x.en)).filter(x=>x.tabs.includes(key)||(key==='egy'&&/^Egypt: /.test(x.en))).map(x=>make(
       '<h2><b>'+clean(x[ar?'ar':'en'])+'</b><span>'+tx('checked ','آخر فحص ')+clean(extra.checked)+'</span></h2><div class="body">'+
       (age>4?'<p class="warn">'+tx('Not checked for '+age+' days.','لم يتم التحديث منذ '+age+' يوماً')+'</p>':'')+
       '<table>'+x.rows.map(w=>'<tr><th>'+clean(w[ar?1:0])+'</th>'+(w[2]?'<td dir="ltr"><b>'+clean(w[2])+'</b></td>':'')+'<td dir="ltr" style="color:var(--m);font-size:.8em">'+clean(w[3])+'</td></tr>').join('')+'</table><p class="note" style="padding-top:8px">'+
