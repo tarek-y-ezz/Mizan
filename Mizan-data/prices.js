@@ -1,5 +1,5 @@
 window.MIZAN_DATA = {
- "checked": "2026-12-11",
+ "checked": "2026-12-16",
  "sections": [
   {
    "tabs": [
@@ -18,32 +18,32 @@ window.MIZAN_DATA = {
     [
      "Egypt",
      "مصر",
-     "50,725.20  (-0.44%)",
-     "2026-12-10"
+     "49,651.50",
+     "2026-12-15"
     ],
     [
      "Saudi Arabia",
      "السعودية",
-     "10,145.93  (+0.18%)",
-     "2026-12-10"
+     "9,906.55",
+     "2026-12-15"
     ],
     [
      "Dubai",
      "دبي",
-     "6,839.95",
-     "2026-12-10"
+     "6,919.62  (-0.88%)",
+     "2026-12-15"
     ],
     [
      "Abu Dhabi",
      "أبو ظبي",
-     "10,171.21  (+0.23%)",
-     "2026-12-10"
+     "10,262.69  (+0.20%)",
+     "2026-12-15"
     ],
     [
      "Kuwait",
      "الكويت",
-     "9,557.55  (-0.17%)",
-     "2026-12-10"
+     "9,536.02",
+     "2026-12-15"
     ],
     [
      "Qatar",
@@ -60,8 +60,8 @@ window.MIZAN_DATA = {
     [
      "Morocco",
      "المغرب",
-     "16,664.12",
-     "2026-12-10"
+     "16,224.99",
+     "2026-12-15"
     ]
    ]
   },
@@ -72,6 +72,10 @@ window.MIZAN_DATA = {
    "en": "Urea & sulphur (latest market reports)",
    "ar": "اليوريا والكبريت (أحدث تقارير السوق)",
    "src": [
+    [
+     "UkrAgroConsult (15 Dec)",
+     "https://ukragroconsult.com/en/news/global-fertilizer-market-faces-weak-demand-and-limited-supply/"
+    ],
     [
      "UkrAgroConsult",
      "https://ukragroconsult.com/en/news/global-urea-and-sulfur-prices-decline-but-fertilizer-price-increase-risks-persist-in-2027/"
@@ -85,14 +89,14 @@ window.MIZAN_DATA = {
     [
      "Urea, granular, Egypt export",
      "يوريا محببة - تصدير مصر",
-     "$465–475 / t",
-     "2026-12-08"
+     "$460–475 / t",
+     "2026-12-15"
     ],
     [
      "Urea, granular, China export",
      "يوريا محببة - تصدير الصين",
-     "$395–410 / t",
-     "2026-12-08"
+     "$385–400 / t",
+     "2026-12-15"
     ],
     [
      "Urea, granular, Black Sea export",
@@ -104,7 +108,7 @@ window.MIZAN_DATA = {
      "Urea, prilled, China export",
      "يوريا (برِل) - تصدير الصين",
      "$330–340 / t",
-     "2026-12-08"
+     "2026-12-15"
     ],
     [
      "Urea, delivered to Brazil",
@@ -190,8 +194,8 @@ window.MIZAN_DATA = {
     [
      "Treasury bill, 3 months",
      "أذون خزانة ٣ أشهر",
-     "25.13%",
-     "2026-12-06"
+     "25.123%",
+     "2026-12-13"
     ],
     [
      "Treasury bill, 6 months",
@@ -202,8 +206,8 @@ window.MIZAN_DATA = {
     [
      "Treasury bill, 9 months",
      "أذون خزانة ٩ أشهر",
-     "26.235%",
-     "2026-12-06"
+     "26.285%",
+     "2026-12-13"
     ],
     [
      "Treasury bill, 12 months",
@@ -247,20 +251,20 @@ window.MIZAN_DATA = {
     [
      "2 years",
      "سنتان",
-     "4.78%",
-     "2026-12-09"
+     "4.72%",
+     "2026-12-14"
     ],
     [
      "10 years",
      "١٠ سنوات",
-     "4.92%",
-     "2026-12-09"
+     "4.86%",
+     "2026-12-14"
     ],
     [
      "30 years",
      "٣٠ سنة",
-     "5.31%",
-     "2026-12-09"
+     "5.24%",
+     "2026-12-14"
     ]
    ]
   },
@@ -272,8 +276,12 @@ window.MIZAN_DATA = {
    "ar": "مواعيد مهمة",
    "src": [
     [
-     "الشرق بلومبرغ",
-     "https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/"
+     "الشرق بلومبرغ: المركزي المصري",
+     "https://asharqbusiness.com/economics/159976/%D8%AA%D8%A8%D8%A7%D9%8A%D9%86-%D8%AA%D9%88%D9%82%D8%B9%D8%A7%D8%AA-%D8%A8%D9%86%D9%88%D9%83-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D8%AD%D9%88%D9%84-%D8%A7%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9-%D9%87%D8%B0%D8%A7-%D8%A7%D9%84%D8%B4%D9%87%D8%B1/"
+    ],
+    [
+     "الشرق بلومبرغ: البنوك المركزية",
+     "https://asharqbusiness.com/banks/159233/%D8%A7%D9%84%D9%81%D9%8A%D8%AF%D8%B1%D8%A7%D9%84%D9%8A-%D9%8A%D9%82%D9%88%D8%AF-%D8%B1%D9%81%D8%B9-%D8%A7%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9-%D9%84%D8%AF%D9%89-%D8%A7%D9%84%D8%A8%D9%86%D9%88%D9%83-%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A%D8%A9-%D8%A8%D9%86%D9%87%D8%A7%D9%8A%D8%A9-2026/"
     ],
     [
      "Google Finance",
@@ -282,14 +290,14 @@ window.MIZAN_DATA = {
    ],
    "rows": [
     [
-     "Oracle company results",
-     "نتائج أعمال أوراكل",
-     "",
-     "2026-12-14"
-    ],
-    [
      "Egypt central bank interest rate meeting",
      "اجتماع البنك المركزي المصري لتحديد الفائدة",
+     "",
+     "2026-12-17"
+    ],
+    [
+     "European Central Bank and Bank of England rate decisions",
+     "قرارا الفائدة من المركزي الأوروبي وبنك إنجلترا",
      "",
      "2026-12-17"
     ],
@@ -298,6 +306,12 @@ window.MIZAN_DATA = {
      "نتائج ميكرون ونايكي وأكسنتشر",
      "",
      "2026-12-17"
+    ],
+    [
+     "Bank of Japan interest rate decision",
+     "قرار الفائدة من بنك اليابان",
+     "",
+     "2026-12-18"
     ]
    ]
   },
@@ -313,6 +327,14 @@ window.MIZAN_DATA = {
      "https://asharqbusiness.com/%D9%85%D8%B5%D8%B1/"
     ],
     [
+     "الشرق بلومبرغ: صندوق النقد",
+     "https://asharqbusiness.com/economics/160600/%D8%B5%D9%86%D8%AF%D9%88%D9%82-%D8%A7%D9%84%D9%86%D9%82%D8%AF-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A-%D9%8A%D8%AA%D9%88%D9%82%D8%B9-%D8%A7%D8%B3%D8%AA%D9%85%D8%B1%D8%A7%D8%B1-%D9%88%D8%AF%D8%A7%D8%A6%D8%B9-%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1/"
+    ],
+    [
+     "CNBC عربية: التعدين",
+     "https://www.cnbcarabia.com/161449/2026/15/12/%D9%85%D8%B5%D8%B1-%D8%AA%D8%B3%D9%86%D8%AF-26-%D9%82%D8%B7%D8%A7%D8%B9%D8%A7%D9%8B-%D8%AC%D8%AF%D9%8A%D8%AF%D8%A7%D9%8B-%D9%84%D9%84%D8%AA%D9%86%D9%82%D9%8A%D8%A8-%D8%B9%D9%86-%D8%A7%D9%84%D8%B0%D9%87%D8%A8-%D9%88%D8%A7%D9%84%D9%81%D9%88%D8%B3%D9%81%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D9%83%D8%A7%D9%88%D9%84%D9%8A%D9%86"
+    ],
+    [
      "CNBC عربية",
      "https://www.cnbcarabia.com/"
     ],
@@ -323,34 +345,46 @@ window.MIZAN_DATA = {
    ],
    "rows": [
     [
-     "US central bank raised its interest rate by a quarter point",
-     "البنك المركزي الأمريكي رفع الفائدة ربع نقطة",
+     "Egypt's IMF programme ended on Tuesday, along with a Gulf pledge not to withdraw $18.3 billion of deposits at the central bank",
+     "انتهى برنامج مصر مع صندوق النقد الثلاثاء، ومعه تعهد خليجي بعدم سحب ودائع قدرها ١٨٫٣ مليار دولار لدى المركزي المصري",
      "",
-     "2026-12-09"
+     "2026-12-15"
     ],
     [
-     "US main share indexes fell about 3% in one session",
-     "المؤشرات الأمريكية الرئيسية هبطت نحو ٣٪ في جلسة واحدة",
+     "Egypt awarded 26 new mining blocks to explore for gold, phosphate and kaolin",
+     "مصر أسندت ٢٦ قطاعاً تعدينياً جديداً للبحث عن الذهب والفوسفات والكاولين",
      "",
-     "2026-12-10"
+     "2026-12-15"
     ],
     [
-     "US yearly inflation was 3.7% in November",
-     "التضخم السنوي الأمريكي ٣٫٧٪ في نوفمبر",
+     "The Suez Canal Economic Zone has drawn $18.43 billion of contracts since July 2022",
+     "اقتصادية قناة السويس اجتذبت تعاقدات بقيمة ١٨٫٤٣ مليار دولار منذ يوليو ٢٠٢٢",
      "",
-     "2026-12-10"
+     "2026-12-15"
     ],
     [
-     "Egypt raised the gas price for steel, petrochemical and non-nitrogen fertiliser plants by about 13%",
-     "مصر رفعت سعر الغاز لمصانع الحديد والبتروكيماويات والأسمدة غير الأزوتية بنحو ١٣٪",
+     "US shares closed lower on Tuesday, with the Dow down 1.6% and the S&P 500 down 1.3%",
+     "الأسهم الأمريكية أغلقت على انخفاض الثلاثاء: داو جونز ١٫٦٪ وستاندرد آند بورز ١٫٣٪",
      "",
-     "2026-12-10"
+     "2026-12-15"
+    ],
+    [
+     "Oil recovered from a four-month low after US crude stocks fell unexpectedly",
+     "النفط يتعافى من أدنى مستوى في أربعة أشهر بعد تراجع مفاجئ في المخزونات الأمريكية",
+     "",
+     "2026-12-16"
+    ],
+    [
+     "Saudi yearly inflation was 1.7% in November",
+     "التضخم السنوي في السعودية ١٫٧٪ في نوفمبر",
+     "",
+     "2026-12-15"
     ]
    ]
   }
  ],
  "egypt": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-16",
   "cards": [
    {
     "n": [
@@ -404,10 +438,10 @@ window.MIZAN_DATA = {
       "d"
      ],
      [
-      "صافي الاحتياطيات الدولية (أكتوبر)",
-      "Net international reserves (Oct)",
-      "$57.50 bn",
-      "2026-10",
+      "صافي الاحتياطيات الدولية (نوفمبر)",
+      "Net international reserves (Nov)",
+      "$57,569.7 m",
+      "2026-11",
       "d"
      ],
      [
@@ -680,14 +714,14 @@ window.MIZAN_DATA = {
      [
       "الدولار أمام الجنيه: شراء / بيع",
       "US dollar: buy / sell",
-      "EGP 54.2711 / 54.3711",
+      "EGP 54.1917 / 54.2917",
       "2026-12-15",
       "d"
      ],
      [
       "اليورو أمام الجنيه: شراء / بيع",
       "Euro: buy / sell",
-      "EGP 58.3469 / 58.6882",
+      "EGP 58.1043 / 58.3418",
       "2026-12-15",
       "d"
      ],
@@ -734,22 +768,22 @@ window.MIZAN_DATA = {
     ],
     "rows": [
      [
+      "رئيس الوزراء يستعرض مقترحات منظومة الدعم النقدي والسلعي",
+      "Prime minister reviews proposals for the cash and goods subsidy system",
+      "",
+      "2026-12-15",
+      "d"
+     ],
+     [
+      "رئيس الوزراء يطلع على تقرير مع رئيس المنطقة الاقتصادية لقناة السويس",
+      "Prime minister goes through a report with the head of the Suez Canal Economic Zone",
+      "",
+      "2026-12-15",
+      "d"
+     ],
+     [
       "نائب رئيس الوزراء للشؤون الاقتصادية: قطاع الطاقة ركيزة استراتيجية",
       "Deputy PM for economic affairs: the energy sector is a strategic pillar",
-      "",
-      "2026-12-14",
-      "d"
-     ],
-     [
-      "رئيس الوزراء يبحث سبل دعم صناعة السيارات الكهربائية",
-      "Prime minister discusses supporting the electric-vehicle industry",
-      "",
-      "2026-12-14",
-      "d"
-     ],
-     [
-      "وزير التخطيط يستعرض مستهدفات البرنامج (عنوان مقتطع على الموقع)",
-      "Planning minister reviews programme targets (headline cut off on the site)",
       "",
       "2026-12-14",
       "d"
@@ -785,50 +819,50 @@ window.MIZAN_DATA = {
     ],
     "rows": [
      [
-      "مؤشر EGX30 (لحظي وقت الفحص 12:25 ظهراً)",
-      "EGX30 (live at 12:25 pm)",
-      "49,278.29  (-0.78%)",
+      "مؤشر EGX30 (إغلاق)",
+      "EGX30 (close)",
+      "49,651.46  (-0.03%)",
       "2026-12-15",
       "d"
      ],
      [
-      "قيمة التداول (حتى وقت الفحص)",
-      "Trading value (so far)",
-      "EGP 167.85 bn",
+      "قيمة التداول (كل الأسواق)",
+      "Trading value (all markets)",
+      "EGP 276.11 bn",
       "2026-12-15",
       "d"
      ],
      [
-      "حجم التداول (حتى وقت الفحص)",
-      "Trading volume (so far)",
-      "856.64 m shares",
+      "حجم التداول",
+      "Trading volume",
+      "1.89 bn",
       "2026-12-15",
       "d"
      ],
      [
-      "عدد العمليات (حتى وقت الفحص)",
-      "Number of trades (so far)",
-      "81.62 thousand",
+      "عدد العمليات",
+      "Number of trades",
+      "183.93 thousand",
       "2026-12-15",
       "d"
      ],
      [
       "القيمة السوقية للشركات المقيدة",
       "Total market capitalisation",
-      "EGP 3.93 tn",
+      "EGP 3.95 tn",
       "2026-12-15",
       "d"
      ],
      [
-      "إفصاحات: إعلان كوبونات صكوك تسنيد إي إف جي هيرميس (عدة شرائح)",
-      "Disclosures: coupon declarations on several EFG Hermes securitisation issues",
+      "إفصاحات: بيانات مجلس الإدارة من إنكوليس وزهراء المعادي",
+      "Disclosures: board releases from IncoLease and Zahraa Maadi",
       "",
       "2026-12-15",
       "d"
      ],
      [
-      "إفصاحات: بيانات من أراب ديفلوبرز القابضة (علاقات المستثمرين، مجلس الإدارة)",
-      "Disclosures: releases from Arab Developers Holding (investor relations, board)",
+      "إفصاحات: محضر الجمعية غير العادية لجلاكسو سميثكلاين وقرارات عمومية كريدي أجريكول مصر",
+      "Disclosures: Glaxo SmithKline EGM minutes and Credit Agricole Egypt AGM resolutions",
       "",
       "2026-12-15",
       "d"
@@ -861,6 +895,13 @@ window.MIZAN_DATA = {
     ],
     "rows": [
      [
+      "موافقة مبدئية لثلاثة مشروعات للانضمام إلى المختبر التنظيمي للهيئة",
+      "Initial approval for three projects to join the authority's regulatory sandbox",
+      "",
+      "2026-12-15",
+      "d"
+     ],
+     [
       "منح موافقات تأسيس وترخيص لـ 7 شركات في الأنشطة المالية غير المصرفية",
       "Incorporation and licence approvals for 7 non-bank finance companies",
       "",
@@ -886,13 +927,6 @@ window.MIZAN_DATA = {
       "Brokerages licensed for short selling rose to 10",
       "10",
       "2026-12-10",
-      "d"
-     ],
-     [
-      "الإعلان عن إطلاق آلية البيع على المكشوف يوم 17 ديسمبر",
-      "Short-selling mechanism to launch on 17 Dec",
-      "",
-      "2026-12-08",
       "d"
      ],
      [
